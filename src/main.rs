@@ -1,18 +1,18 @@
+use anyhow::Result;
 use clap::Parser;
 
 mod cli;
+mod github;
 
 use cli::Cli;
+use github::Info;
 
-fn main() {
+fn main() -> Result<()> {
     let cli = Cli::parse();
 
-    let mut s = format!("Fetching data for \"{}\"", cli.username);
-    if let Some(ref token) = cli.token {
-        s.push_str(" using token \"");
-        s.push_str(token);
-        s.push_str("\".");
-    }
+    let info = Info::get(cli.username, cli.token, cli.private)?;
 
-    println!("{s}");
+    println!("{}", info);
+
+    Ok(())
 }
