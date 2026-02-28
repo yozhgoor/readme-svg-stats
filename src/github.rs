@@ -1,176 +1,141 @@
-use anyhow::{Result, bail};
+use anyhow::Result;
 use reqwest::blocking::Client;
-use reqwest::header::{ACCEPT, AUTHORIZATION, USER_AGENT};
-use serde::Deserialize;
+use std::collections::HashMap;
+use std::fmt;
 
-const BASE_URL: &str = "https://api.github.com";
-const MAX_REPO_PER_PAGE: u32 = 100;
+mod query;
+mod response;
 
 #[derive(Debug)]
-pub struct Info {
-    pub username: String,
-    pub public_repos: u32,
-    pub public_gists: u32,
+pub struct User {
+    pub login: String,
+    pub name: Option<String>,
     pub total_stars: u32,
-    pub repos: Vec<Repo>,
-    pub forks: Vec<Repo>,
-    pub archived: Vec<Repo>,
-    pub languages: Vec<String>,
+    pub total_commits: u32,
+    pub total_prs: u32,
+    pub total_issues: u32,
+    pub contributed_to: u32,
+    pub org_count: u32,
+    pub languages: Vec<Language>,
+    pub repositories: Vec<Repository>,
 }
 
-impl Info {
-    pub fn get(
-        username: Option<impl AsRef<str>>,
-        token: Option<impl AsRef<str>>,
-        private: bool,
-    ) -> Result<Self> {
-        let client = Client::new();
-        let token = token.as_ref().map(|x| x.as_ref());
+impl User {
+    pub fn fetch(client: &Client, token: &str) -> Result<Self> {
+        let login = query::fetch_login(client, token)?;
+        let user_response = query::fetch_user_and_repositories(client, token, &login)?;
+        let user = &user_response.data.user;
 
-        let (user_url, repos_url_base) = if private {
-            (
-                format!("{}/user", BASE_URL),
-                format!("{}/user/repos?visibility=all", BASE_URL),
-            )
-        } else {
-            let Some(username) = username.as_ref().map(|x| x.as_ref()) else {
-                bail!("username is required when `--private` was not provided");
-            };
+        let total_commits = query::fetch_total_commits(client, token, &login, &user.created_at)?;
+        let total_prs = query::fetch_total_prs(client, token, &login)?;
+        let total_issues = query::fetch_total_issues(client, token, &login)?;
 
-            (
-                format!("{}/users/{}", BASE_URL, username),
-                format!("{}/users/{}/repos", BASE_URL, username),
-            )
-        };
+        let repositories = user
+            .repositories
+            .nodes
+            .iter()
+            .map(|r| Repository {
+                name: r.name.clone(),
+                url: r.url.clone(),
+                description: r.description.clone(),
+                primary_language: r.primary_language.as_ref().map(|l| l.name.clone()),
+                stars: r.stargazer_count,
+                open_prs: r.pull_requests.total_count,
+                open_issues: r.issues.total_count,
+                forks: r.fork_count,
+                archived: r.is_archived,
+            })
+            .collect();
 
-        let user: User = get(&client, user_url, token)?;
-
-        let total_repos = if private {
-            user.public_repos + user.total_private_repos.unwrap_or(0)
-        } else {
-            user.public_repos
-        };
-
-        let pages = (total_repos as f64 / MAX_REPO_PER_PAGE as f64).ceil() as u32;
-
-        let mut all_repos = Vec::with_capacity(total_repos as usize);
-        for page in 1..=pages {
-            let mut batch: Vec<Repo> = get(
-                &client,
-                format!(
-                    "{}?per_page={}&page={}",
-                    repos_url_base, MAX_REPO_PER_PAGE, page
-                ),
-                token,
-            )?;
-
-            all_repos.append(&mut batch);
-        }
-
-        let mut total_stars = 0;
-        let mut repos = Vec::new();
-        let mut forks = Vec::new();
-        let mut archived = Vec::new();
-        let mut languages = Vec::new();
-
-        for repo in all_repos.into_iter() {
-            total_stars += repo.stargazers_count;
-            if let Some(ref lang) = repo.language
-                && !languages.contains(lang)
-            {
-                languages.push(lang.to_string());
-            }
-
-            if repo.fork {
-                forks.push(repo);
-            } else if repo.archived {
-                archived.push(repo);
-            } else {
-                repos.push(repo);
+        let mut language_map: HashMap<String, u64> = HashMap::new();
+        for repo in &user.repositories.nodes {
+            for edge in &repo.languages.edges {
+                *language_map.entry(edge.node.name.clone()).or_insert(0) += edge.size;
             }
         }
+        let languages = language_map
+            .into_iter()
+            .map(|(name, bytes)| Language { name, bytes })
+            .collect();
 
-        Ok(Self {
-            username: user.login,
-            public_repos: user.public_repos,
-            public_gists: user.public_gists,
+        let total_stars = user
+            .repositories
+            .nodes
+            .iter()
+            .map(|r| r.stargazer_count)
+            .sum();
+
+        Ok(User {
+            login: user.login.clone(),
+            name: user.name.clone(),
             total_stars,
-            repos,
-            forks,
-            archived,
+            total_commits,
+            total_prs,
+            total_issues,
+            contributed_to: user.repositories_contributed_to.total_count,
+            org_count: user.organizations.total_count,
             languages,
+            repositories,
         })
     }
 }
 
-impl std::fmt::Display for Info {
-    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> Result<(), std::fmt::Error> {
-        writeln!(f, "Username: {}", self.username)?;
-        writeln!(f, "Public repositories: {}", self.public_repos)?;
-        writeln!(f, "Public gists: {}", self.public_gists)?;
-        writeln!(f, "Total stars: {}", self.total_stars)?;
-        writeln!(f, "Repositories:")?;
-        for repo in self.repos.iter() {
-            writeln!(f, "  - Name: {}", repo.name)?;
-            if let Some(desc) = repo.description.as_deref() {
-                writeln!(f, "    Description: {}", desc)?;
-            }
-            writeln!(f, "    Stars: {}", repo.stargazers_count)?;
-            writeln!(f, "    Forks: {}", repo.forks_count)?;
-            if let Some(lang) = repo.language.as_deref() {
-                writeln!(f, "    Language: {}", lang)?;
-            }
+impl fmt::Display for User {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> Result<(), fmt::Error> {
+        writeln!(f, "Login: {}", self.login)?;
+        if let Some(name) = self.name.as_deref() {
+            writeln!(f, "Name: {}", name)?;
         }
-        writeln!(f, "Forks: {}", self.forks.len())?;
-        writeln!(f, "Archived repositories: {}", self.archived.len())?;
+        writeln!(f, "Total stars: {}", self.total_stars)?;
+        writeln!(f, "Total commits: {}", self.total_commits)?;
+        writeln!(f, "Total pull requests: {}", self.total_prs)?;
+        writeln!(f, "Total issues: {}", self.total_issues)?;
+        writeln!(f, "Contributed to: {}", self.contributed_to)?;
+        writeln!(f, "Total organizations: {}", self.org_count)?;
+
         writeln!(f, "Languages:")?;
         for lang in self.languages.iter() {
-            writeln!(f, "  {}", lang)?;
+            writeln!(f, "    - {} ({})", lang.name, lang.bytes)?;
+        }
+        writeln!(f, "Repositories")?;
+        for repo in self.repositories.iter() {
+            if repo.archived {
+                writeln!(f, "    - Name: {} (archived)", repo.name)?;
+            } else {
+                writeln!(f, "    - Name: {}", repo.name)?;
+            }
+            writeln!(f, "      URL: {}", repo.url)?;
+            if let Some(desc) = repo.description.as_deref() {
+                writeln!(f, "      Description: {}", desc)?;
+            }
+            if let Some(lang) = repo.primary_language.as_deref() {
+                writeln!(f, "      Language: {}", lang)?;
+            }
+            writeln!(f, "      Stars: {}", repo.stars)?;
+            writeln!(f, "      Open pull requests: {}", repo.open_prs)?;
+            writeln!(f, "      Open issues: {}", repo.open_issues)?;
+            writeln!(f, "      Forks: {}", repo.forks)?;
         }
 
         Ok(())
     }
 }
 
-#[derive(Debug, Deserialize)]
-struct User {
-    login: String,
-    public_repos: u32,
-    public_gists: u32,
-    total_private_repos: Option<u32>,
-}
-
-#[derive(Debug, Deserialize)]
-pub struct Repo {
+#[derive(Debug)]
+pub struct Language {
     pub name: String,
-    pub description: Option<String>,
-    pub stargazers_count: u32,
-    pub forks_count: u32,
-    pub language: Option<String>,
-    pub fork: bool,
-    pub archived: bool,
+    pub bytes: u64,
 }
 
-fn get<T: for<'de> Deserialize<'de>>(
-    client: &Client,
-    url: impl AsRef<str>,
-    token: Option<impl AsRef<str>>,
-) -> Result<T> {
-    let mut request = client
-        .get(url.as_ref())
-        .header(USER_AGENT, env!("CARGO_PKG_NAME"))
-        .header(ACCEPT, "application/vnd.github+json");
-
-    if let Some(t) = token {
-        request = request.header(AUTHORIZATION, format!("Bearer {}", t.as_ref()));
-    }
-
-    let response = request.send()?;
-    let status = response.status();
-    if !status.is_success() {
-        bail!("HTTP {} for {}", status, url.as_ref());
-    }
-    let json = response.json()?;
-
-    Ok(json)
+#[derive(Debug)]
+pub struct Repository {
+    pub name: String,
+    pub url: String,
+    pub description: Option<String>,
+    pub primary_language: Option<String>,
+    pub stars: u32,
+    pub open_prs: u32,
+    pub open_issues: u32,
+    pub forks: u32,
+    pub archived: bool,
 }
