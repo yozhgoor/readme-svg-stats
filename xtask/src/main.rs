@@ -96,7 +96,8 @@ fn generate_files(dir: &Path) -> Result<()> {
   <body>
     BODY
   </body>
-</html>"#.replace("BODY", &body);
+</html>"#
+        .replace("BODY", &body);
 
     fs::write(dir.join("preview.css"), css).context("failed to write preview.css")?;
     fs::write(dir.join("index.html"), html).context("failed to write index.html")?;
