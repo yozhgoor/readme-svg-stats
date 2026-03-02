@@ -18,7 +18,7 @@ impl Stat {
     }
 }
 
-fn render(user: &User, theme: &Theme) -> String {
+fn render(user: &User, theme: &Theme) -> (String, u32) {
     let stats = [
         Stat::new("Stars", user.total_stars),
         Stat::new("Commits", user.total_commits),
@@ -31,7 +31,7 @@ fn render(user: &User, theme: &Theme) -> String {
     let column_width = WIDTH / 2;
     let stat_width = column_width - PADDING - 35;
     let rows = (stats.len() as u32).div_ceil(2);
-    let height = HEADER_HEIGHT + rows * LINE_HEIGHT + 2 * PADDING;
+    let height = HEADER_HEIGHT + rows * LINE_HEIGHT + PADDING;
 
     let mut svg = String::new();
     svg.push_str(&svg_open(WIDTH, height));
@@ -58,7 +58,8 @@ fn render(user: &User, theme: &Theme) -> String {
     }
 
     svg.push_str(svg_close());
-    svg
+
+    (svg, height)
 }
 
 pub fn render_user_card(user: &User) -> String {

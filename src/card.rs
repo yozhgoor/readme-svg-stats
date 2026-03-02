@@ -7,8 +7,8 @@ pub use repo::render_repo_card;
 pub use user::render_user_card;
 
 const WIDTH: u32 = 440;
-const PADDING: u32 = 25;
-const LINE_HEIGHT: u32 = 25;
+const PADDING: u32 = 12;
+const LINE_HEIGHT: u32 = 22;
 const HEADER_HEIGHT: u32 = 50;
 
 const FONT_FAMILY: &str = "Liberation Sans";
@@ -129,17 +129,18 @@ fn truncate(text: &str, max_chars: usize, max_lines: usize) -> Vec<String> {
     lines
 }
 
-fn render_with_themes(render: impl Fn(&Theme) -> String) -> String {
+fn render_with_themes(render: impl Fn(&Theme) -> (String, u32)) -> String {
+    let (light, height) = render(&LIGHT);
+    let (dark, _) = render(&DARK);
+
     format!(
-        r#"<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
+        r#"<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="{WIDTH}" height="{height}" viewBox="0 0 {WIDTH} {height}">
   <style>
     @media (prefers-color-scheme: light) {{ .dark {{ display: none; }} }}
     @media (prefers-color-scheme: dark) {{ .light {{ display: none; }} }}
   </style>
-  <g class="light">{}</g>
-  <g class="dark">{}</g>
+  <g class="light">{light}</g>
+  <g class="dark">{dark}</g>
 </svg>"#,
-        render(&LIGHT),
-        render(&DARK),
     )
 }

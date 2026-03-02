@@ -4,13 +4,13 @@ use super::{
 };
 use crate::github::User;
 
-fn render(user: &User, theme: &Theme) -> String {
+fn render(user: &User, theme: &Theme) -> (String, u32) {
     let total_bytes: u64 = user.languages.iter().map(|l| l.bytes).sum();
 
     let mut languages = user.languages.iter().collect::<Vec<_>>();
     languages.sort_by(|a, b| b.bytes.cmp(&a.bytes));
 
-    let height = HEADER_HEIGHT + languages.len() as u32 * LINE_HEIGHT + 2 * PADDING;
+    let height = HEADER_HEIGHT + languages.len() as u32 * LINE_HEIGHT + PADDING;
 
     let mut svg = String::new();
     svg.push_str(&svg_open(WIDTH, height));
@@ -31,7 +31,8 @@ fn render(user: &User, theme: &Theme) -> String {
     }
 
     svg.push_str(svg_close());
-    svg
+
+    (svg, height)
 }
 
 pub fn render_language_card(user: &User) -> String {
