@@ -14,7 +14,9 @@ fn render(repo: &Repository, theme: &Theme) -> String {
         .map(|d| truncate(d, MAX_CHARS, MAX_DESC_LINES))
         .unwrap_or_default();
 
-    let height = HEADER_HEIGHT + desc_lines.len() as u32 * LINE_HEIGHT + LINE_HEIGHT + 2 * PADDING;
+    let desc_y = HEADER_HEIGHT + PADDING;
+    let stats_y = desc_y + MAX_DESC_LINES as u32 * LINE_HEIGHT + PADDING / 2;
+    let height = stats_y + LINE_HEIGHT + PADDING;
 
     let mut svg = String::new();
     svg.push_str(&svg_open(WIDTH, height));
@@ -28,11 +30,10 @@ fn render(repo: &Repository, theme: &Theme) -> String {
     svg.push_str(&accent_text(&name, PADDING, PADDING + 20, theme));
 
     for (i, line) in desc_lines.iter().enumerate() {
-        let y = HEADER_HEIGHT + PADDING + i as u32 * LINE_HEIGHT;
+        let y = desc_y + i as u32 * LINE_HEIGHT;
         svg.push_str(&muted_text(line, PADDING, y, theme));
     }
 
-    let stats_y = HEADER_HEIGHT + PADDING + desc_lines.len() as u32 * LINE_HEIGHT + LINE_HEIGHT;
     let mut stats = Vec::new();
     if let Some(lang) = repo.primary_language.as_deref() {
         stats.push(lang.to_string());
