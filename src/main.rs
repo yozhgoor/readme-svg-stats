@@ -38,7 +38,5 @@ fn main() -> Result<()> {
         out_dir.display(),
     );
 
-    println!("{}", user);
-
     Ok(())
 }
