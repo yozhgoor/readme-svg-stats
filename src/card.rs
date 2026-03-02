@@ -77,6 +77,13 @@ fn body_text(text: &str, x: u32, y: u32, theme: &Theme) -> String {
     )
 }
 
+fn body_text_right(text: &str, x: u32, y: u32, theme: &Theme) -> String {
+    format!(
+        r#"<text x="{}" y="{}" font-family="{}" font-size="{}" text-anchor="end" fill="{}">{}</text>"#,
+        x, y, FONT_FAMILY, FONT_SIZE_BODY, theme.text_primary, text,
+    )
+}
+
 fn muted_text(text: &str, x: u32, y: u32, theme: &Theme) -> String {
     format!(
         r#"<text x="{}" y="{}" font-family="{}" font-size="{}" fill="{}">{}</text>"#,
@@ -93,8 +100,8 @@ fn muted_text_right(text: &str, x: u32, y: u32, theme: &Theme) -> String {
 
 fn accent_text(text: &str, x: u32, y: u32, theme: &Theme) -> String {
     format!(
-        r#"<text x="{x}" y="{y}" font-family="{FONT_FAMILY}" font-size="{FONT_SIZE_TITLE}" font-weight="bold" fill="{}">{text}</text>"#,
-        theme.text_accent,
+        r#"<text x="{}" y="{}" font-family="{}" font-size="{}" font-weight="bold" fill="{}">{}</text>"#,
+        x, y, FONT_FAMILY, FONT_SIZE_TITLE, theme.text_accent, text,
     )
 }
 
