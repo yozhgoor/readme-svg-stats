@@ -1,6 +1,6 @@
 use super::{
-    HEADER_HEIGHT, LARGE_WIDTH, LINE_HEIGHT, PADDING, Theme, background, body_text,
-    muted_text_right, render_with_themes, svg_close, svg_open, title,
+    HEADER_HEIGHT, LINE_HEIGHT, PADDING, Theme, WIDTH, background, body_text, muted_text_right,
+    render_with_themes, svg_close, svg_open, title,
 };
 use crate::github::User;
 
@@ -13,8 +13,8 @@ fn render(user: &User, theme: &Theme) -> String {
     let height = HEADER_HEIGHT + languages.len() as u32 * LINE_HEIGHT + 2 * PADDING;
 
     let mut svg = String::new();
-    svg.push_str(&svg_open(LARGE_WIDTH, height));
-    svg.push_str(&background(LARGE_WIDTH, height, theme));
+    svg.push_str(&svg_open(WIDTH, height));
+    svg.push_str(&background(WIDTH, height, theme));
     svg.push_str(&title("Languages", theme));
 
     for (i, lang) in languages.iter().enumerate() {
@@ -24,7 +24,7 @@ fn render(user: &User, theme: &Theme) -> String {
         svg.push_str(&body_text(&lang.name, PADDING, y, theme));
         svg.push_str(&muted_text_right(
             &format!("{:.1}%", percentage),
-            LARGE_WIDTH - PADDING,
+            WIDTH - PADDING,
             y,
             theme,
         ));

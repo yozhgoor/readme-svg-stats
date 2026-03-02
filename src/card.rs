@@ -6,8 +6,7 @@ pub use language::render_language_card;
 pub use repo::render_repo_card;
 pub use user::render_user_card;
 
-const LARGE_WIDTH: u32 = 900;
-const SMALL_WIDTH: u32 = 440;
+const WIDTH: u32 = 440;
 const PADDING: u32 = 25;
 const LINE_HEIGHT: u32 = 25;
 const HEADER_HEIGHT: u32 = 50;

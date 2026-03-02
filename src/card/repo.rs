@@ -1,5 +1,5 @@
 use super::{
-    HEADER_HEIGHT, LINE_HEIGHT, PADDING, SMALL_WIDTH, Theme, accent_text, background, muted_text,
+    HEADER_HEIGHT, LINE_HEIGHT, PADDING, Theme, WIDTH, accent_text, background, muted_text,
     render_with_themes, svg_close, svg_open, truncate,
 };
 use crate::github::Repository;
@@ -17,8 +17,8 @@ fn render(repo: &Repository, theme: &Theme) -> String {
     let height = HEADER_HEIGHT + desc_lines.len() as u32 * LINE_HEIGHT + LINE_HEIGHT + 2 * PADDING;
 
     let mut svg = String::new();
-    svg.push_str(&svg_open(SMALL_WIDTH, height));
-    svg.push_str(&background(SMALL_WIDTH, height, theme));
+    svg.push_str(&svg_open(WIDTH, height));
+    svg.push_str(&background(WIDTH, height, theme));
 
     let name = if repo.archived {
         format!("{} (archived)", repo.name)
@@ -42,7 +42,7 @@ fn render(repo: &Repository, theme: &Theme) -> String {
     stats.push(format!("PR {}", repo.open_prs));
     stats.push(format!("I {}", repo.open_issues));
 
-    let col_width = (SMALL_WIDTH - 2 * PADDING) / stats.len() as u32;
+    let col_width = (WIDTH - 2 * PADDING) / stats.len() as u32;
     for (i, stat) in stats.iter().enumerate() {
         let x = PADDING + i as u32 * col_width;
         svg.push_str(&muted_text(stat, x, stats_y, theme));

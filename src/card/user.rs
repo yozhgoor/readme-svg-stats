@@ -1,5 +1,5 @@
 use super::{
-    FONT_SIZE_BODY, HEADER_HEIGHT, LARGE_WIDTH, LINE_HEIGHT, PADDING, Theme, background, body_text,
+    FONT_SIZE_BODY, HEADER_HEIGHT, LINE_HEIGHT, PADDING, Theme, WIDTH, background, body_text,
     muted_text, render_with_themes, svg_close, svg_open, title,
 };
 use crate::github::User;
@@ -30,11 +30,11 @@ fn render(user: &User, theme: &Theme) -> String {
 
     let rows = (stats.len() as u32).div_ceil(2);
     let height = HEADER_HEIGHT + rows * LINE_HEIGHT + 2 * PADDING;
-    let col_width = LARGE_WIDTH / 2;
+    let col_width = WIDTH / 2;
 
     let mut svg = String::new();
-    svg.push_str(&svg_open(LARGE_WIDTH, height));
-    svg.push_str(&background(LARGE_WIDTH, height, theme));
+    svg.push_str(&svg_open(WIDTH, height));
+    svg.push_str(&background(WIDTH, height, theme));
 
     let display_name = user.name.as_deref().unwrap_or(&user.login);
     svg.push_str(&title(display_name, theme));
