@@ -1,5 +1,6 @@
 mod language;
 mod repo;
+mod resources;
 mod user;
 
 pub use language::render_language_card;
@@ -14,6 +15,12 @@ const HEADER_HEIGHT: u32 = 50;
 const FONT_FAMILY: &str = "Liberation Sans";
 const FONT_SIZE_TITLE: u32 = 18;
 const FONT_SIZE_BODY: u32 = 14;
+
+const ICON_SIZE: u32 = 16;
+const ICON_GAP: u32 = 6;
+const ICON_OFFSET: u32 = ICON_SIZE + ICON_GAP;
+
+const CIRCLE_RADIUS: u32 = 5;
 
 #[derive(Debug)]
 struct Theme {
@@ -58,10 +65,10 @@ fn background(width: u32, height: u32, theme: &Theme) -> String {
     )
 }
 
-fn title(text: &str, theme: &Theme) -> String {
+fn title(text: &str, x: u32, theme: &Theme) -> String {
     format!(
         r#"<text x="{}" y="{}" font-family="{}" font-size="{}" font-weight="bold" fill="{}">{}</text>"#,
-        PADDING,
+        x,
         PADDING + FONT_SIZE_TITLE,
         FONT_FAMILY,
         FONT_SIZE_TITLE,
@@ -127,6 +134,17 @@ fn truncate(text: &str, max_chars: usize, max_lines: usize) -> Vec<String> {
     }
 
     lines
+}
+
+fn icon(name: &str, x: u32, y: u32, theme: &Theme) -> String {
+    let svg = resources::get_icon(name).unwrap_or_default();
+    format!(
+        r#"<g transform="translate({}, {})" fill="{}">{}</g>"#,
+        x,
+        y - 13,
+        theme.text_muted,
+        svg,
+    )
 }
 
 fn render_with_themes(render: impl Fn(&Theme) -> (String, u32)) -> String {
