@@ -16,6 +16,10 @@ const FONT_FAMILY: &str = "Liberation Sans";
 const FONT_SIZE_TITLE: u32 = 18;
 const FONT_SIZE_BODY: u32 = 14;
 
+const ICON_SIZE: u32 = 16;
+const ICON_GAP: u32 = 6;
+const ICON_OFFSET: u32 = ICON_SIZE + ICON_GAP;
+
 #[derive(Debug)]
 struct Theme {
     background: &'static str,
@@ -128,6 +132,17 @@ fn truncate(text: &str, max_chars: usize, max_lines: usize) -> Vec<String> {
     }
 
     lines
+}
+
+fn icon(name: &str, x: u32, y: u32, theme: &Theme) -> String {
+    let svg = resources::get_icon(name).unwrap_or_default();
+    format!(
+        r#"<g transform="translate({}, {})" fill="{}">{}</g>"#,
+        x,
+        y - 13,
+        theme.text_muted,
+        svg,
+    )
 }
 
 fn render_with_themes(render: impl Fn(&Theme) -> (String, u32)) -> String {
