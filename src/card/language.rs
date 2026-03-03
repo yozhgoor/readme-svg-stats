@@ -1,13 +1,12 @@
-use super::resources;
 use super::{
-    FONT_SIZE_BODY, HEADER_HEIGHT, ICON_OFFSET, LINE_HEIGHT, PADDING, Theme, WIDTH, background,
-    body_text, icon, muted_text_right, render_with_themes, svg_close, svg_open, title,
+    CIRCLE_RADIUS, FONT_SIZE_BODY, HEADER_HEIGHT, ICON_OFFSET, LINE_HEIGHT, PADDING, Theme, WIDTH,
+    background, body_text, icon, muted_text_right, render_with_themes, resources, svg_close,
+    svg_open, title,
 };
 use crate::github::User;
 
 const BAR_HEIGHT: u32 = 8;
 const BAR_RADIUS: u32 = 4;
-const CIRCLE_RADIUS: u32 = 5;
 const CIRCLE_GAP: u32 = 6;
 const PERCENTAGE_WIDTH: u32 = 50;
 

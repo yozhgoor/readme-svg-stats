@@ -20,6 +20,8 @@ const ICON_SIZE: u32 = 16;
 const ICON_GAP: u32 = 6;
 const ICON_OFFSET: u32 = ICON_SIZE + ICON_GAP;
 
+const CIRCLE_RADIUS: u32 = 5;
+
 #[derive(Debug)]
 struct Theme {
     background: &'static str,
