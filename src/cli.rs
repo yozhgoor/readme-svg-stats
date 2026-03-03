@@ -1,6 +1,4 @@
-use clap::Parser;
-
-#[derive(Debug, Parser)]
+#[derive(clap::Parser, Debug)]
 #[command(author, version, about, long_about)]
 pub struct Cli {
     /// GitHub personal access token.
