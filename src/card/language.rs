@@ -15,7 +15,7 @@ fn render(user: &User, theme: &Theme) -> (String, u32) {
     let mut svg = String::new();
     svg.push_str(&svg_open(WIDTH, height));
     svg.push_str(&background(WIDTH, height, theme));
-    svg.push_str(&title("Languages", theme));
+    svg.push_str(&title("Languages", PADDING, theme));
 
     for (i, lang) in languages.iter().enumerate() {
         let y = HEADER_HEIGHT + PADDING + i as u32 * LINE_HEIGHT;

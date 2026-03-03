@@ -63,10 +63,10 @@ fn background(width: u32, height: u32, theme: &Theme) -> String {
     )
 }
 
-fn title(text: &str, theme: &Theme) -> String {
+fn title(text: &str, x: u32, theme: &Theme) -> String {
     format!(
         r#"<text x="{}" y="{}" font-family="{}" font-size="{}" font-weight="bold" fill="{}">{}</text>"#,
-        PADDING,
+        x,
         PADDING + FONT_SIZE_TITLE,
         FONT_FAMILY,
         FONT_SIZE_TITLE,
