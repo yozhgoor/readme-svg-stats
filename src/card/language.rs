@@ -1,19 +1,19 @@
+use super::resources::get_lang_color;
 use super::{
-    CIRCLE_RADIUS, FONT_SIZE_BODY, HEADER_HEIGHT, ICON_OFFSET, LINE_HEIGHT, PADDING, Theme, WIDTH,
-    background, body_text, icon, muted_text_right, render_with_themes, resources, svg_close,
-    svg_open, title,
+    CIRCLE_RADIUS, FONT_SIZE_BODY, HEADER_HEIGHT, ICON_OFFSET, LINE_HEIGHT, PADDING, SvgBuilder,
+    WIDTH,
 };
-use crate::github::User;
+use crate::github::Language;
 
 const BAR_HEIGHT: u32 = 8;
 const BAR_RADIUS: u32 = 4;
 const CIRCLE_GAP: u32 = 6;
 const PERCENTAGE_WIDTH: u32 = 50;
 
-fn render(user: &User, theme: &Theme) -> (String, u32) {
-    let total_bytes: u64 = user.languages.iter().map(|l| l.bytes).sum();
+pub fn render_language_card(languages: &[Language]) -> String {
+    let total_bytes: u64 = languages.iter().map(|l| l.bytes).sum();
 
-    let mut languages = user.languages.iter().collect::<Vec<_>>();
+    let mut languages = languages.iter().collect::<Vec<_>>();
     languages.sort_by(|a, b| b.bytes.cmp(&a.bytes));
 
     let max_name_width = languages
@@ -24,67 +24,43 @@ fn render(user: &User, theme: &Theme) -> (String, u32) {
 
     let bar_x = PADDING + CIRCLE_RADIUS * 2 + CIRCLE_GAP + max_name_width + CIRCLE_GAP;
     let bar_width = WIDTH - bar_x - PADDING - PERCENTAGE_WIDTH;
-
     let height = HEADER_HEIGHT + languages.len() as u32 * LINE_HEIGHT + PADDING;
 
-    let mut svg = String::new();
-    svg.push_str(&svg_open(WIDTH, height));
-    svg.push_str(&background(WIDTH, height, theme));
-    svg.push_str(&icon("code", PADDING, PADDING + 16, theme));
-    svg.push_str(&title("Languages", PADDING + ICON_OFFSET, theme));
+    SvgBuilder::build_themed(WIDTH, height, |svg| {
+        svg.icon("code", PADDING, PADDING + FONT_SIZE_BODY + 2);
+        svg.title("Languages", PADDING + ICON_OFFSET);
 
-    for (i, lang) in languages.iter().enumerate() {
-        let y = HEADER_HEIGHT + PADDING / 2 + i as u32 * LINE_HEIGHT;
-        let percentage = lang.bytes as f64 / total_bytes as f64;
-        let color = resources::get_lang_color(&lang.name).unwrap_or(theme.text_muted);
-        let filled_width = (bar_width as f64 * percentage).round() as u32;
+        for (i, lang) in languages.iter().enumerate() {
+            let y = HEADER_HEIGHT + PADDING / 2 + i as u32 * LINE_HEIGHT;
+            let percentage = lang.bytes as f64 / total_bytes as f64;
+            let color = get_lang_color(&lang.name);
+            let filled_width = (bar_width as f64 * percentage).round() as u32;
 
-        svg.push_str(&format!(
-            r#"<circle cx="{}" cy="{}" r="{}" fill="{}"/>"#,
-            PADDING + CIRCLE_RADIUS,
-            y - CIRCLE_RADIUS,
-            CIRCLE_RADIUS,
-            color,
-        ));
-        svg.push_str(&body_text(
-            &lang.name,
-            PADDING + CIRCLE_RADIUS * 2 + CIRCLE_GAP,
-            y,
-            theme,
-        ));
-        svg.push_str(&format!(
-            r#"<rect x="{}" y="{}" width="{}" height="{}" rx="{}" fill="{}"/>"#,
-            bar_x,
-            y - BAR_HEIGHT,
-            bar_width,
-            BAR_HEIGHT,
-            BAR_RADIUS,
-            theme.border,
-        ));
-        if filled_width > 0 {
-            svg.push_str(&format!(
-                r#"<rect x="{}" y="{}" width="{}" height="{}" rx="{}" fill="{}"/>"#,
-                bar_x,
-                y - BAR_HEIGHT,
-                filled_width,
-                BAR_HEIGHT,
-                BAR_RADIUS,
+            svg.circle(
+                PADDING + CIRCLE_RADIUS,
+                y - CIRCLE_RADIUS,
+                CIRCLE_RADIUS,
                 color,
-            ));
+            );
+            svg.body_text(&lang.name, PADDING + CIRCLE_RADIUS * 2 + CIRCLE_GAP, y);
+            svg.empty_rect(bar_x, y - BAR_HEIGHT, bar_width, BAR_HEIGHT, BAR_RADIUS);
+
+            if filled_width > 0 {
+                svg.rect(
+                    bar_x,
+                    y - BAR_HEIGHT,
+                    filled_width,
+                    BAR_HEIGHT,
+                    BAR_RADIUS,
+                    color,
+                );
+            }
+
+            svg.muted_text_right(
+                format_args!("{:.1}%", percentage * 100.0),
+                WIDTH - PADDING,
+                y,
+            );
         }
-        svg.push_str(&muted_text_right(
-            &format!("{:.1}%", percentage * 100.0),
-            WIDTH - PADDING,
-            y,
-            theme,
-        ));
-    }
-
-    svg.push_str(svg_close());
-
-    (svg, height)
-}
-
-pub fn render_language_card(user: &User) -> String {
-    render_with_themes(|theme| render(user, theme))
+    })
 }

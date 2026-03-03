@@ -83,15 +83,15 @@ fn write_file(colors: Vec<(String, String)>, icons: Vec<(String, String)>) -> Re
 
     writeln!(
         s,
-        "pub fn get_lang_color(language: &str) -> Option<&'static str> {{"
+        "pub fn get_lang_color(language: &str) -> &'static str {{"
     )?;
     writeln!(s, "    match language {{")?;
 
     for (name, color) in &colors {
-        writeln!(s, "        {name:?} => Some({color:?}),")?;
+        writeln!(s, "        {name:?} => {color:?},")?;
     }
 
-    writeln!(s, "        _ => None,")?;
+    writeln!(s, "        _ => \"#8b949e\",")?;
     writeln!(s, "    }}")?;
     writeln!(s, "}}")?;
 

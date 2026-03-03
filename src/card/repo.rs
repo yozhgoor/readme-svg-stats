@@ -1,7 +1,7 @@
+use super::resources::get_lang_color;
 use super::{
-    CIRCLE_RADIUS, HEADER_HEIGHT, ICON_GAP, ICON_OFFSET, PADDING, Theme, WIDTH, accent_text,
-    background, body_text, icon, render_with_themes, resources, svg_close, svg_open,
-    truncate,
+    CIRCLE_RADIUS, FONT_SIZE_TITLE, HEADER_HEIGHT, ICON_GAP, ICON_OFFSET, PADDING, SvgBuilder,
+    WIDTH,
 };
 use crate::github::Repository;
 
@@ -9,7 +9,7 @@ const MAX_CHARS: usize = 55;
 const MAX_DESC_LINES: usize = 2;
 const DESC_LINE_HEIGHT: u32 = 18;
 
-fn render(repo: &Repository, theme: &Theme) -> (String, u32) {
+pub fn render_repo_card(repo: &Repository) -> String {
     let desc_lines = repo
         .description
         .as_deref()
@@ -25,69 +25,69 @@ fn render(repo: &Repository, theme: &Theme) -> (String, u32) {
     let stats_y = desc_y + MAX_DESC_LINES as u32 * DESC_LINE_HEIGHT + PADDING;
     let height = stats_y + PADDING;
 
-    let mut svg = String::new();
-    svg.push_str(&svg_open(WIDTH, height));
-    svg.push_str(&background(WIDTH, height, theme));
+    SvgBuilder::build_themed(WIDTH, height, |svg| {
+        let repo_icon = if repo.archived { "archive" } else { "repo" };
+        svg.icon(repo_icon, PADDING, PADDING + FONT_SIZE_TITLE);
+        svg.open_link(&repo.url);
+        svg.accent_title(&repo.name, PADDING + ICON_OFFSET, PADDING + FONT_SIZE_TITLE);
+        svg.close_link();
 
-    let repo_icon = if repo.archived { "archive" } else { "repo" };
-    svg.push_str(&icon(repo_icon, PADDING, PADDING + 20, theme));
-    svg.push_str(&format!(r#"<a href="{}">"#, repo.url));
-    svg.push_str(&accent_text(
-        &repo.name,
-        PADDING + ICON_OFFSET,
-        PADDING + 20,
-        theme,
-    ));
-    svg.push_str("</a>");
+        for (i, line) in desc_lines.iter().enumerate() {
+            let y = desc_y + desc_offset + i as u32 * DESC_LINE_HEIGHT;
+            svg.body_text(line, PADDING, y);
+        }
 
-    for (i, line) in desc_lines.iter().enumerate() {
-        let y = desc_y + desc_offset + i as u32 * DESC_LINE_HEIGHT;
-        svg.push_str(&body_text(line, PADDING, y, theme));
-    }
+        let column_width = (WIDTH - 2 * PADDING) / 5;
+        let mut column = 0;
 
-    let column_width = (WIDTH - 2 * PADDING) / 5;
-    let mut column = 0u32;
+        if let Some(lang) = repo.primary_language.as_deref() {
+            let color = get_lang_color(lang);
+            let x = PADDING + column * column_width;
+            svg.circle(
+                x + CIRCLE_RADIUS,
+                stats_y - CIRCLE_RADIUS,
+                CIRCLE_RADIUS,
+                color,
+            );
+            svg.body_text(lang, x + CIRCLE_RADIUS * 2 + ICON_GAP, stats_y);
+            column += 1;
+        }
 
-    if let Some(lang) = repo.primary_language.as_deref() {
-        let color = resources::get_lang_color(lang).unwrap_or(theme.text_muted);
-        let x = PADDING + column * column_width;
-        svg.push_str(&format!(
-            r#"<circle cx="{}" cy="{}" r="{}" fill="{}"/>"#,
-            x + CIRCLE_RADIUS,
-            stats_y - CIRCLE_RADIUS,
-            CIRCLE_RADIUS,
-            color,
-        ));
-        svg.push_str(&body_text(
-            lang,
-            x + CIRCLE_RADIUS * 2 + ICON_GAP,
-            stats_y,
-            theme,
-        ));
-        column += 1;
-    }
-
-    for (icon_name, value) in [
-        ("star", repo.stars),
-        ("repo-forked", repo.forks),
-        ("git-pull-request", repo.open_prs),
-        ("issue-opened", repo.open_issues),
-    ] {
-        let x = PADDING + column * column_width;
-        svg.push_str(&icon(icon_name, x, stats_y, theme));
-        svg.push_str(&body_text(
-            &value.to_string(),
-            x + ICON_OFFSET,
-            stats_y,
-            theme,
-        ));
-        column += 1;
-    }
-
-    svg.push_str(svg_close());
-    (svg, height)
+        for (icon_name, value) in [
+            ("star", repo.stars),
+            ("repo-forked", repo.forks),
+            ("git-pull-request", repo.open_prs),
+            ("issue-opened", repo.open_issues),
+        ] {
+            let x = PADDING + column * column_width;
+            svg.icon(icon_name, x, stats_y);
+            svg.body_text(value, x + ICON_OFFSET, stats_y);
+            column += 1;
+        }
+    })
 }
 
-pub fn render_repo_card(repo: &Repository) -> String {
-    render_with_themes(|theme| render(repo, theme))
+fn truncate(text: &str, max_chars: usize, max_lines: usize) -> Vec<String> {
+    let mut lines = Vec::new();
+    let mut remaining = text;
+
+    while !remaining.is_empty() && lines.len() < max_lines {
+        if remaining.len() <= max_chars {
+            lines.push(remaining.to_string());
+            break;
+        }
+
+        let break_at = remaining[..max_chars].rfind(' ').unwrap_or(max_chars);
+
+        let (line, rest) = remaining.split_at(break_at);
+        remaining = rest.trim_start();
+
+        if lines.len() + 1 == max_lines && !remaining.is_empty() {
+            lines.push(format!("{}...", line.trim_end()));
+        } else {
+            lines.push(line.trim_end().to_string());
+        }
+    }
+
+    lines
 }

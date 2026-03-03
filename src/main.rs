@@ -21,7 +21,7 @@ fn main() -> Result<()> {
     let user_card = card::render_user_card(&user);
     fs::write(out_dir.join("user.svg"), &user_card).context("failed to write `user.svg`")?;
 
-    let languages_card = card::render_language_card(&user);
+    let languages_card = card::render_language_card(user.languages.as_ref());
     fs::write(out_dir.join("languages.svg"), &languages_card)
         .context("failed to write `language.svg`")?;
 
