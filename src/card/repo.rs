@@ -1,6 +1,6 @@
 use super::{
-    HEADER_HEIGHT, PADDING, Theme, WIDTH, accent_text, background, muted_text,
-    render_with_themes, svg_close, svg_open, truncate,
+    HEADER_HEIGHT, PADDING, Theme, WIDTH, accent_text, background, muted_text, render_with_themes,
+    svg_close, svg_open, truncate,
 };
 use crate::github::Repository;
 
