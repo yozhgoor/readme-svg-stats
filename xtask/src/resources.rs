@@ -83,7 +83,7 @@ fn write_file(colors: Vec<(String, String)>, icons: Vec<(String, String)>) -> Re
 
     writeln!(
         s,
-        "pub fn language_color(language: &str) -> Option<&'static str> {{"
+        "pub fn get_lang_color(language: &str) -> Option<&'static str> {{"
     )?;
     writeln!(s, "    match language {{")?;
 
@@ -97,7 +97,7 @@ fn write_file(colors: Vec<(String, String)>, icons: Vec<(String, String)>) -> Re
 
     writeln!(s)?;
 
-    writeln!(s, "pub fn icon(icon: &str) -> Option<&'static str> {{")?;
+    writeln!(s, "pub fn get_icon(icon: &str) -> Option<&'static str> {{")?;
     writeln!(s, "    match icon {{")?;
 
     for (name, svg) in &icons {
