@@ -1,5 +1,6 @@
 mod language;
 mod repo;
+mod resources;
 mod user;
 
 pub use language::render_language_card;
