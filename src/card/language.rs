@@ -27,8 +27,8 @@ pub fn render_language_card(languages: &[Language]) -> String {
     let height = HEADER_HEIGHT + languages.len() as u32 * LINE_HEIGHT + PADDING;
 
     SvgBuilder::build_themed(WIDTH, height, |svg| {
-        svg.icon("code", PADDING, PADDING + FONT_SIZE_BODY + 2);
-        svg.title("Languages", PADDING + ICON_OFFSET);
+        svg.icon("code", PADDING, PADDING + FONT_SIZE_BODY + 2)?;
+        svg.title("Languages", PADDING + ICON_OFFSET)?;
 
         for (i, lang) in languages.iter().enumerate() {
             let y = HEADER_HEIGHT + PADDING / 2 + i as u32 * LINE_HEIGHT;
@@ -41,9 +41,9 @@ pub fn render_language_card(languages: &[Language]) -> String {
                 y - CIRCLE_RADIUS,
                 CIRCLE_RADIUS,
                 color,
-            );
-            svg.body_text(&lang.name, PADDING + CIRCLE_RADIUS * 2 + CIRCLE_GAP, y);
-            svg.empty_rect(bar_x, y - BAR_HEIGHT, bar_width, BAR_HEIGHT, BAR_RADIUS);
+            )?;
+            svg.body_text(&lang.name, PADDING + CIRCLE_RADIUS * 2 + CIRCLE_GAP, y)?;
+            svg.empty_rect(bar_x, y - BAR_HEIGHT, bar_width, BAR_HEIGHT, BAR_RADIUS)?;
 
             if filled_width > 0 {
                 svg.rect(
@@ -53,14 +53,16 @@ pub fn render_language_card(languages: &[Language]) -> String {
                     BAR_HEIGHT,
                     BAR_RADIUS,
                     color,
-                );
+                )?;
             }
 
             svg.muted_text_right(
                 format_args!("{:.1}%", percentage * 100.0),
                 WIDTH - PADDING,
                 y,
-            );
+            )?;
         }
+
+        Ok(())
     })
 }

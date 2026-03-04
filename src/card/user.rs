@@ -41,8 +41,8 @@ pub fn render_user_card(user: &User) -> String {
     };
 
     SvgBuilder::build_themed(WIDTH, height, |svg| {
-        svg.icon("person", PADDING, PADDING + FONT_SIZE_TITLE);
-        svg.title(&title_text, ICON_OFFSET + PADDING);
+        svg.icon("person", PADDING, PADDING + FONT_SIZE_TITLE)?;
+        svg.title(&title_text, ICON_OFFSET + PADDING)?;
 
         for (i, stat) in stats.iter().enumerate() {
             let column = i % 2;
@@ -51,9 +51,11 @@ pub fn render_user_card(user: &User) -> String {
             let y = HEADER_HEIGHT + PADDING + row as u32 * LINE_HEIGHT;
             let value_x = x + stat_width;
 
-            svg.icon(stat.icon, x, y);
-            svg.muted_text(format_args!("{}:", stat.label), x + ICON_OFFSET, y);
-            svg.body_text_right(&stat.value, value_x, y);
+            svg.icon(stat.icon, x, y)?;
+            svg.muted_text(format_args!("{}:", stat.label), x + ICON_OFFSET, y)?;
+            svg.body_text_right(&stat.value, value_x, y)?;
         }
+
+        Ok(())
     })
 }

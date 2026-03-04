@@ -27,14 +27,14 @@ pub fn render_repo_card(repo: &Repository) -> String {
 
     SvgBuilder::build_themed(WIDTH, height, |svg| {
         let repo_icon = if repo.archived { "archive" } else { "repo" };
-        svg.icon(repo_icon, PADDING, PADDING + FONT_SIZE_TITLE);
-        svg.open_link(&repo.url);
-        svg.accent_title(&repo.name, PADDING + ICON_OFFSET, PADDING + FONT_SIZE_TITLE);
-        svg.close_link();
+        svg.icon(repo_icon, PADDING, PADDING + FONT_SIZE_TITLE)?;
+        svg.open_link(&repo.url)?;
+        svg.accent_title(&repo.name, PADDING + ICON_OFFSET, PADDING + FONT_SIZE_TITLE)?;
+        svg.close_link()?;
 
         for (i, line) in desc_lines.iter().enumerate() {
             let y = desc_y + desc_offset + i as u32 * DESC_LINE_HEIGHT;
-            svg.body_text(line, PADDING, y);
+            svg.body_text(line, PADDING, y)?;
         }
 
         let column_width = (WIDTH - 2 * PADDING) / 5;
@@ -48,8 +48,8 @@ pub fn render_repo_card(repo: &Repository) -> String {
                 stats_y - CIRCLE_RADIUS,
                 CIRCLE_RADIUS,
                 color,
-            );
-            svg.body_text(lang, x + CIRCLE_RADIUS * 2 + ICON_GAP, stats_y);
+            )?;
+            svg.body_text(lang, x + CIRCLE_RADIUS * 2 + ICON_GAP, stats_y)?;
             column += 1;
         }
 
@@ -60,10 +60,12 @@ pub fn render_repo_card(repo: &Repository) -> String {
             ("issue-opened", repo.open_issues),
         ] {
             let x = PADDING + column * column_width;
-            svg.icon(icon_name, x, stats_y);
-            svg.body_text(value, x + ICON_OFFSET, stats_y);
+            svg.icon(icon_name, x, stats_y)?;
+            svg.body_text(value, x + ICON_OFFSET, stats_y)?;
             column += 1;
         }
+
+        Ok(())
     })
 }
 
