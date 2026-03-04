@@ -79,7 +79,10 @@ fn truncate(text: &str, max_chars: usize, max_lines: usize) -> Vec<String> {
             break;
         }
 
-        let break_at = remaining[..max_chars].rfind(' ').unwrap_or(max_chars);
+        let break_at = remaining[..max_chars]
+            .rfind(' ')
+            .or_else(|| remaining[max_chars..].find(' ').map(|i| max_chars + i))
+            .unwrap_or(remaining.len());
 
         let (line, rest) = remaining.split_at(break_at);
         remaining = rest.trim_start();
