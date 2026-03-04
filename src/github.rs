@@ -1,7 +1,6 @@
 use anyhow::Result;
 use reqwest::blocking::Client;
 use std::collections::HashMap;
-use std::fmt;
 
 mod query;
 mod response;
@@ -77,47 +76,6 @@ impl User {
             languages,
             repositories,
         })
-    }
-}
-
-impl fmt::Display for User {
-    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> Result<(), fmt::Error> {
-        writeln!(f, "Login: {}", self.login)?;
-        if let Some(name) = self.name.as_deref() {
-            writeln!(f, "Name: {}", name)?;
-        }
-        writeln!(f, "Total stars: {}", self.total_stars)?;
-        writeln!(f, "Total commits: {}", self.total_commits)?;
-        writeln!(f, "Total pull requests: {}", self.total_prs)?;
-        writeln!(f, "Total issues: {}", self.total_issues)?;
-        writeln!(f, "Contributed to: {}", self.contributed_to)?;
-        writeln!(f, "Total organizations: {}", self.org_count)?;
-
-        writeln!(f, "Languages:")?;
-        for lang in self.languages.iter() {
-            writeln!(f, "    - {} ({})", lang.name, lang.bytes)?;
-        }
-        writeln!(f, "Repositories")?;
-        for repo in self.repositories.iter() {
-            if repo.archived {
-                writeln!(f, "    - Name: {} (archived)", repo.name)?;
-            } else {
-                writeln!(f, "    - Name: {}", repo.name)?;
-            }
-            writeln!(f, "      URL: {}", repo.url)?;
-            if let Some(desc) = repo.description.as_deref() {
-                writeln!(f, "      Description: {}", desc)?;
-            }
-            if let Some(lang) = repo.primary_language.as_deref() {
-                writeln!(f, "      Language: {}", lang)?;
-            }
-            writeln!(f, "      Stars: {}", repo.stars)?;
-            writeln!(f, "      Open pull requests: {}", repo.open_prs)?;
-            writeln!(f, "      Open issues: {}", repo.open_issues)?;
-            writeln!(f, "      Forks: {}", repo.forks)?;
-        }
-
-        Ok(())
     }
 }
 
