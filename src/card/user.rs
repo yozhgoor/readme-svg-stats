@@ -1,6 +1,8 @@
 use super::{FONT_SIZE_TITLE, HEADER_HEIGHT, ICON_OFFSET, LINE_HEIGHT, PADDING, SvgBuilder, WIDTH};
 use crate::github::User;
 
+const STAT_VALUE_WIDTH: u32 = 25;
+
 struct Stat {
     label: &'static str,
     icon: &'static str,
@@ -28,7 +30,7 @@ pub fn render_user_card(user: &User) -> String {
     ];
 
     let column_width = WIDTH / 2;
-    let stat_width = column_width - PADDING - 25 - ICON_OFFSET;
+    let stat_width = column_width - PADDING - STAT_VALUE_WIDTH - ICON_OFFSET;
     let rows = (stats.len() as u32).div_ceil(2);
     let height = HEADER_HEIGHT + rows * LINE_HEIGHT + PADDING;
 
