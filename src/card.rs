@@ -261,18 +261,16 @@ impl SvgBuilder {
         render(&mut dark).expect("can render dark theme");
         let dark = dark.build();
 
-        let xlink = "http://www.w3.org/1999/xlink";
-
         format!(
-            r#"<svg xmlns="{0}" xmlns:xlink="{1}" width="{2}" height="{3}" viewBox="0 0 {2} {3}">
+            r#"<svg xmlns="{0}" width="{1}" height="{2}" viewBox="0 0 {1} {2}">
   <style>
     @media (prefers-color-scheme: light) {{ .dark {{ display: none; }} }}
     @media (prefers-color-scheme: dark) {{ .light {{ display: none; }} }}
   </style>
-  <g class="light">{4}</g>
-  <g class="dark">{5}</g>
+  <g class="light">{3}</g>
+  <g class="dark">{4}</g>
 </svg>"#,
-            XMLNS, xlink, WIDTH, height, light, dark,
+            XMLNS, WIDTH, height, light, dark,
         )
     }
 }
