@@ -1,4 +1,5 @@
 use super::{FONT_SIZE_TITLE, HEADER_HEIGHT, ICON_OFFSET, LINE_HEIGHT, PADDING, SvgBuilder, WIDTH};
+use crate::config::UserConfig;
 use crate::github::User;
 
 const STAT_VALUE_WIDTH: u32 = 25;
@@ -19,15 +20,35 @@ impl Stat {
     }
 }
 
-pub fn render_user_card(user: &User) -> String {
-    let stats = [
-        Stat::new("Stars", "star", user.total_stars),
-        Stat::new("Issues", "issue-opened", user.total_issues),
-        Stat::new("Organizations", "organization", user.org_count),
-        Stat::new("Commits", "git-commit", user.total_commits),
-        Stat::new("Contributed to", "repo-push", user.contributed_to),
-        Stat::new("Pull Requests", "git-pull-request", user.total_prs),
-    ];
+pub fn render_user_card(user: &User, config: &UserConfig) -> String {
+    let mut stats = Vec::new();
+
+    if config.show_stars {
+        stats.push(Stat::new("Stars", "star", user.total_stars));
+    }
+    if config.show_issues {
+        stats.push(Stat::new("Issues", "issue-opened", user.total_issues));
+    }
+    if config.show_commits {
+        stats.push(Stat::new("Commits", "git-commit", user.total_commits));
+    }
+    if config.show_prs {
+        stats.push(Stat::new(
+            "Pull Requests",
+            "git-pull-request",
+            user.total_prs,
+        ));
+    }
+    if config.show_contributed_to {
+        stats.push(Stat::new(
+            "Contributed to",
+            "repo-push",
+            user.contributed_to,
+        ));
+    }
+    if config.show_organizations {
+        stats.push(Stat::new("Organizations", "organization", user.org_count));
+    }
 
     let column_width = WIDTH / 2;
     let stat_width = column_width - PADDING - STAT_VALUE_WIDTH - ICON_OFFSET;

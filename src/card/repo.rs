@@ -37,32 +37,43 @@ pub fn render_repo_card(repo: &Repository) -> String {
             svg.body_text(line, PADDING, y)?;
         }
 
-        let column_width = (WIDTH - 2 * PADDING) / 5;
-        let mut column = 0;
+        let mut columns: Vec<(&str, String)> = Vec::new();
 
         if let Some(lang) = repo.primary_language.as_deref() {
-            let color = get_lang_color(lang);
-            let x = PADDING + column * column_width;
-            svg.circle(
-                x + CIRCLE_RADIUS,
-                stats_y - CIRCLE_RADIUS,
-                CIRCLE_RADIUS,
-                color,
-            )?;
-            svg.body_text(lang, x + CIRCLE_RADIUS * 2 + ICON_GAP, stats_y)?;
-            column += 1;
+            columns.push(("lang", lang.to_string()));
         }
-
-        for (icon_name, value) in [
+        for (icon, value) in [
             ("star", repo.stars),
             ("repo-forked", repo.forks),
             ("git-pull-request", repo.open_prs),
             ("issue-opened", repo.open_issues),
         ] {
-            let x = PADDING + column * column_width;
-            svg.icon(icon_name, x, stats_y)?;
-            svg.body_text(value, x + ICON_OFFSET, stats_y)?;
-            column += 1;
+            if let Some(v) = value {
+                columns.push((icon, v.to_string()));
+            }
+        }
+
+        let column_width = if columns.is_empty() {
+            0
+        } else {
+            (WIDTH - 2 * PADDING) / columns.len() as u32
+        };
+
+        for (i, (kind, value)) in columns.iter().enumerate() {
+            let x = PADDING + i as u32 * column_width;
+            if *kind == "lang" {
+                let color = get_lang_color(value);
+                svg.circle(
+                    x + CIRCLE_RADIUS,
+                    stats_y - CIRCLE_RADIUS,
+                    CIRCLE_RADIUS,
+                    color,
+                )?;
+                svg.body_text(value, x + CIRCLE_RADIUS * 2 + ICON_GAP, stats_y)?;
+            } else {
+                svg.icon(kind, x, stats_y)?;
+                svg.body_text(value, x + ICON_OFFSET, stats_y)?;
+            }
         }
 
         Ok(())
