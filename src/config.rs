@@ -34,6 +34,17 @@ pub struct UserConfig {
     pub show_organizations: bool,
 }
 
+impl UserConfig {
+    pub fn has_visible_stats(&self) -> bool {
+        self.show_stars
+            || self.show_issues
+            || self.show_commits
+            || self.show_prs
+            || self.show_contributed_to
+            || self.show_organizations
+    }
+}
+
 impl Default for UserConfig {
     fn default() -> Self {
         Self {

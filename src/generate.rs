@@ -9,21 +9,13 @@ pub fn generate_cards(out_dir: &Path, user: &User, config: &Config) -> Result<()
     fs::create_dir_all(out_dir).context("failed to create output directory")?;
 
     if config.user.enabled {
-        let user_config = &config.user;
-        let all_hidden = !user_config.show_stars
-            && !user_config.show_issues
-            && !user_config.show_commits
-            && !user_config.show_prs
-            && !user_config.show_contributed_to
-            && !user_config.show_organizations;
-
-        if all_hidden {
+        if !config.user.has_visible_stats() {
             eprintln!(
                 "warning: all user card stats are disabled, skipping generation. \
                 Consider setting `enabled = false` under `[user]` to silence this warning."
             );
         } else {
-            let card = card::render_user_card(user, user_config);
+            let card = card::render_user_card(user, &config.user);
             fs::write(out_dir.join("user.svg"), card).context("failed to write `user.svg`")?;
         }
     }
