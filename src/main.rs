@@ -1,15 +1,9 @@
 use anyhow::Result;
 
-mod card;
 mod cli;
-mod config;
-mod generate;
-mod github;
 
 use cli::Cli;
-use config::Config;
-use generate::generate_cards;
-use github::User;
+use readme_stats::{Config, User, generate_cards};
 
 fn main() -> Result<()> {
     let cli = Cli::new();

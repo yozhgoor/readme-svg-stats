@@ -11,7 +11,7 @@ pub struct Cli {
     #[arg(long, default_value = "readme_stats.toml")]
     pub config: PathBuf,
     /// Path to the generated cards directory.
-    #[arg(long, default_value = "target/cards")]
+    #[arg(long, default_value = "cards")]
     pub out_dir: PathBuf,
 }
 
