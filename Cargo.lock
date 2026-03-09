@@ -2035,8 +2035,10 @@ version = "0.1.0"
 dependencies = [
  "anyhow",
  "clap",
+ "readme-stats",
  "reqwest",
  "serde",
+ "serde_json",
  "tiny_http",
  "yaml_serde",
 ]

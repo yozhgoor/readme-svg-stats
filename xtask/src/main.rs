@@ -6,7 +6,7 @@ mod generate;
 mod resources;
 mod server;
 
-use generate::{generate_cards, generate_files};
+use generate::{generate_cards, generate_files, generate_mock_cards};
 use resources::fetch_resources;
 use server::serve;
 
@@ -25,6 +25,9 @@ enum Subcommands {
         /// Clean the `target/cards` directory.
         #[arg(short, long)]
         clean: bool,
+        /// Use a mock profile instead of the GitHub API.
+        #[arg(short, long)]
+        profile: Option<String>,
     },
 }
 
@@ -33,16 +36,23 @@ fn main() -> Result<()> {
 
     match cli.subcommands {
         Subcommands::Resources => fetch_resources(),
-        Subcommands::Serve { clean } => {
-            let path = PathBuf::from("target/cards");
+        Subcommands::Serve { clean, profile } => {
+            let path = match profile.as_deref() {
+                Some(name) => PathBuf::from(format!("target/mock/{}", name)),
+                None => PathBuf::from("target/cards"),
+            };
 
             if clean && path.exists() {
-                let _ = fs::remove_dir_all(&path);
+                fs::remove_dir_all(&path)?;
             }
 
-            generate_cards(&path)?;
-            generate_files(&path)?;
-            serve(&path)
+            match profile {
+                Some(name) => generate_mock_cards(name.as_ref(), path.as_ref())?,
+                None => generate_cards(path.as_ref())?,
+            }
+
+            generate_files(path.as_ref())?;
+            serve(path.as_ref())
         }
     }
 }

@@ -1,12 +1,13 @@
 use crate::config::Config;
 use anyhow::Result;
 use reqwest::blocking::Client;
+use serde::Deserialize;
 use std::collections::HashMap;
 
 mod query;
 mod response;
 
-#[derive(Debug)]
+#[derive(Debug, Deserialize)]
 pub struct User {
     pub login: String,
     pub name: Option<String>,
@@ -132,13 +133,13 @@ fn process_repositories(
     (total_stars, repositories, languages)
 }
 
-#[derive(Debug)]
+#[derive(Debug, Deserialize)]
 pub struct Language {
     pub name: String,
     pub bytes: u64,
 }
 
-#[derive(Debug)]
+#[derive(Debug, Deserialize)]
 pub struct Repository {
     pub name: String,
     pub url: String,
