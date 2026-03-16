@@ -1,0 +1,76 @@
+{
+  "login": "poweruser",
+  "name": "Power User",
+  "total_stars": 1420,
+  "total_commits": 4832,
+  "total_prs": 312,
+  "total_issues": 198,
+  "contributed_to": 87,
+  "org_count": 5,
+  "languages": [
+    { "name": "Rust",       "bytes": 320000 },
+    { "name": "TypeScript", "bytes": 210000 },
+    { "name": "Python",     "bytes": 180000 },
+    { "name": "Go",         "bytes": 95000  },
+    { "name": "Shell",      "bytes": 40000  },
+    { "name": "HTML",       "bytes": 30000  },
+    { "name": "CSS",        "bytes": 20000  }
+  ],
+  "repositories": [
+    {
+      "name": "readme-stats",
+      "url": "https://github.com/poweruser/readme-stats",
+      "description": "Generate beautiful stats cards for your GitHub profile README.",
+      "primary_language": "Rust",
+      "stars": 540,
+      "open_prs": 3,
+      "open_issues": 7,
+      "forks": 42,
+      "archived": false
+    },
+    {
+      "name": "web-framework",
+      "url": "https://github.com/poweruser/web-framework",
+      "description": "A minimal and fast web framework built with TypeScript.",
+      "primary_language": "TypeScript",
+      "stars": 320,
+      "open_prs": 1,
+      "open_issues": 12,
+      "forks": 28,
+      "archived": false
+    },
+    {
+      "name": "data-pipeline",
+      "url": "https://github.com/poweruser/data-pipeline",
+      "description": "Scalable data pipeline tooling for processing large datasets.",
+      "primary_language": "Python",
+      "stars": 210,
+      "open_prs": 0,
+      "open_issues": 4,
+      "forks": 19,
+      "archived": false
+    },
+    {
+      "name": "old-project",
+      "url": "https://github.com/poweruser/old-project",
+      "description": "An archived experiment from a long time ago.",
+      "primary_language": "Go",
+      "stars": 15,
+      "open_prs": 0,
+      "open_issues": 0,
+      "forks": 2,
+      "archived": true
+    },
+    {
+      "name": "dotfiles",
+      "url": "https://github.com/poweruser/dotfiles",
+      "description": null,
+      "primary_language": "Shell",
+      "stars": 8,
+      "open_prs": 0,
+      "open_issues": 0,
+      "forks": 1,
+      "archived": false
+    }
+  ]
+}
