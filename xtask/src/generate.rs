@@ -1,10 +1,12 @@
 use anyhow::{Context, Result, bail};
 use std::{fs, path::Path, process::Command};
 
+use readme_stats::{Config, User, generate_cards as render_cards};
+
 pub fn generate_cards(path: &Path) -> Result<()> {
     if !path.exists() {
         let status = Command::new("cargo")
-            .arg("run")
+            .args(["run", "--out-dir", "target/cards"])
             .status()
             .context("failed to run readme-stats")?;
 
@@ -14,6 +16,34 @@ pub fn generate_cards(path: &Path) -> Result<()> {
     }
 
     Ok(())
+}
+
+pub fn generate_mock_cards(profile: &str, out_dir: &Path) -> Result<()> {
+    let profile_dir = Path::new("xtask/mock").join(profile);
+
+    if !profile_dir.exists() {
+        bail!(
+            "mock profile `{}` not found at `{}`",
+            profile,
+            profile_dir.display()
+        );
+    }
+
+    let config = Config::get(&profile_dir.join("readme_stats.toml"))?;
+    let user = {
+        let user_path = profile_dir.join("user.json");
+        let content = fs::read_to_string(&user_path)
+            .with_context(|| format!("failed to read `{}`", user_path.display()))?;
+        let user: User = serde_json::from_str(&content)
+            .with_context(|| format!("failed to parse `{}`", user_path.display()))?;
+
+        user
+    };
+
+    fs::create_dir_all(out_dir)
+        .with_context(|| format!("failed to create `{}`", out_dir.display()))?;
+
+    render_cards(out_dir, &user, &config)
 }
 
 pub fn generate_files(path: &Path) -> Result<()> {

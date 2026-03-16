@@ -1,0 +1,38 @@
+{
+  "login": "newuser",
+  "name": "New User",
+  "total_stars": 3,
+  "total_commits": 42,
+  "total_prs": 5,
+  "total_issues": 2,
+  "contributed_to": 1,
+  "org_count": 0,
+  "languages": [
+    { "name": "Python", "bytes": 18000 },
+    { "name": "Shell",  "bytes": 3000  }
+  ],
+  "repositories": [
+    {
+      "name": "first-project",
+      "url": "https://github.com/newuser/first-project",
+      "description": "My very first project.",
+      "primary_language": "Python",
+      "stars": 3,
+      "open_prs": 1,
+      "open_issues": 2,
+      "forks": 0,
+      "archived": false
+    },
+    {
+      "name": "dotfiles",
+      "url": "https://github.com/newuser/dotfiles",
+      "description": null,
+      "primary_language": "Shell",
+      "stars": 0,
+      "open_prs": 0,
+      "open_issues": 0,
+      "forks": 0,
+      "archived": false
+    }
+  ]
+}

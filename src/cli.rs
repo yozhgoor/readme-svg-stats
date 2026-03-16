@@ -1,9 +1,24 @@
-#[derive(clap::Parser, Debug)]
+use clap::Parser;
+use std::path::PathBuf;
+
+#[derive(Debug, Parser)]
 #[command(author, version, about, long_about)]
 pub struct Cli {
     /// GitHub personal access token.
     #[arg(env = "GITHUB_TOKEN")]
     pub token: String,
+    /// Path to the configuration file.
+    #[arg(long, default_value = "readme_stats.toml")]
+    pub config: PathBuf,
+    /// Path to the generated cards directory.
+    #[arg(long, default_value = "cards")]
+    pub out_dir: PathBuf,
+}
+
+impl Cli {
+    pub fn new() -> Self {
+        Self::parse()
+    }
 }
 
 #[cfg(test)]

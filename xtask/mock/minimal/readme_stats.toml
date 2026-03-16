@@ -1,0 +1,23 @@
+[user]
+enabled = true
+show_stars = false
+show_contributed_to = false
+show_issues = false
+show_commits = true
+show_prs = false
+show_organizations = false
+
+[languages]
+enabled = true
+exclude = ["Shell"]
+
+[repos]
+show_description = true
+show_language = true
+show_stars = false
+show_forks = false
+show_prs = false
+show_issues = false
+
+[repos.overrides.first-project]
+show_stars = true
