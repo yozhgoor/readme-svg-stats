@@ -1,7 +1,7 @@
 use anyhow::{Context, Result};
 use chrono::{Datelike, Utc};
 use reqwest::blocking::Client;
-use serde::Serialize;
+use serde::{Deserialize, Serialize};
 use serde_json::{Value, json};
 
 use super::response::{CommitsResponse, SearchResponse, UserResponse, ViewerResponse};
@@ -22,15 +22,26 @@ fn run_query<T: for<'de> serde::Deserialize<'de>>(
 ) -> Result<T> {
     let body = GraphQLRequest { query, variables };
 
-    client
+    let response: GraphQLResponse<T> = client
         .post(GITHUB_GRAPHQL_URL)
         .bearer_auth(token)
         .header("User-Agent", env!("CARGO_PKG_NAME"))
         .json(&body)
         .send()
         .context("failed to send request to GitHub GraphQL API")?
-        .json::<T>()
-        .context("failed to deserialize GitHub GraphQL response")
+        .json()
+        .context("failed to deserialize GitHub GraphQL response")?;
+
+    if let Some(errors) = response.errors {
+        let msg = errors
+            .into_iter()
+            .map(|e| e.message)
+            .collect::<Vec<_>>()
+            .join("; ");
+        anyhow::bail!("GitHub GraphQL error: {}", msg);
+    }
+
+    Ok(response.data)
 }
 
 const VIEWER_QUERY: &str = r#"
@@ -97,6 +108,17 @@ const USER_QUERY: &str = r#"
         }
     }
 "#;
+
+#[derive(Deserialize)]
+struct GraphQLResponse<T> {
+    data: T,
+    errors: Option<Vec<GraphQLError>>,
+}
+
+#[derive(Deserialize)]
+struct GraphQLError {
+    message: String,
+}
 
 pub(super) fn fetch_user_and_repositories(
     client: &Client,
