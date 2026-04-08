@@ -23,7 +23,7 @@ pub fn render_language_card(languages: &[Language]) -> String {
         .unwrap_or(0);
 
     let bar_x = PADDING + CIRCLE_RADIUS * 2 + CIRCLE_GAP + max_name_width + CIRCLE_GAP;
-    let bar_width = WIDTH - bar_x - PADDING - PERCENTAGE_WIDTH;
+    let bar_width = WIDTH.saturating_sub(bar_x + PADDING + PERCENTAGE_WIDTH);
     let height = HEADER_HEIGHT + languages.len() as u32 * LINE_HEIGHT + PADDING;
 
     SvgBuilder::build_themed(WIDTH, height, |svg| {
@@ -32,7 +32,11 @@ pub fn render_language_card(languages: &[Language]) -> String {
 
         for (i, lang) in languages.iter().enumerate() {
             let y = HEADER_HEIGHT + PADDING / 2 + i as u32 * LINE_HEIGHT;
-            let percentage = lang.bytes as f64 / total_bytes as f64;
+            let percentage = if total_bytes == 0 {
+                0.0
+            } else {
+                lang.bytes as f64 / total_bytes as f64
+            };
             let color = get_lang_color(&lang.name);
             let filled_width = (bar_width as f64 * percentage).round() as u32;
 
