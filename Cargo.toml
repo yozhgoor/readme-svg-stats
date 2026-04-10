@@ -1,9 +1,13 @@
 [package]
-name = "readme-stats"
+name = "readme-svg-stats"
 version = "0.1.0"
 edition = "2024"
 license = "MIT OR Apache-2.0"
-rust-version = "1.85.1"
+description = "Generate SVG stats cards for your GitHub profile"
+repository = "https://github.com/yozhgoor/readme-svg-stats"
+keywords = ["github", "readme", "svg", "stats", "cards"]
+categories = ["command-line-utilities"]
+include = ["src/**/*.rs", "LICENSE.Apache-2.0", "LICENSE.MIT"]
 
 [workspace]
 members = [".", "xtask"]

@@ -971,7 +971,7 @@ dependencies = [
 ]
 
 [[package]]
-name = "readme-stats"
+name = "readme-svg-stats"
 version = "0.1.0"
 dependencies = [
  "anyhow",
@@ -2035,7 +2035,7 @@ version = "0.1.0"
 dependencies = [
  "anyhow",
  "clap",
- "readme-stats",
+ "readme-svg-stats",
  "reqwest",
  "serde",
  "serde_json",
