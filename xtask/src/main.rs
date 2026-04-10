@@ -20,6 +20,8 @@ pub struct Cli {
 enum Subcommands {
     /// Update `src/resource.rs`.
     Resources,
+    /// Generate README example cards in `readme-svg-stats/examples`.
+    Examples,
     /// Serve the preview at `localhost:8080`.
     Serve {
         /// Clean the `target/cards` directory.
@@ -36,6 +38,7 @@ fn main() -> Result<()> {
 
     match cli.subcommands {
         Subcommands::Resources => fetch_resources(),
+        Subcommands::Examples => generate_mock_cards("readme", &PathBuf::from("examples")),
         Subcommands::Serve { clean, profile } => {
             let path = match profile.as_deref() {
                 Some(name) => PathBuf::from(format!("target/mock/{}", name)),

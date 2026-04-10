@@ -1,7 +1,7 @@
 use anyhow::{Context, Result, bail};
 use std::{fs, path::Path, process::Command};
 
-use readme_stats::{Config, User, generate_cards as render_cards};
+use readme_svg_stats::{Config, User, generate_cards as render_cards};
 
 pub fn generate_cards(path: &Path) -> Result<()> {
     if !path.exists() {
