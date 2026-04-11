@@ -1,8 +1,15 @@
 use serde::Deserialize;
 
-#[derive(Debug, Deserialize)]
-pub struct ViewerResponse {
-    pub data: ViewerData,
+#[derive(Deserialize)]
+pub struct GraphQLResponse<T> {
+    pub data: Option<T>,
+    pub errors: Option<Vec<GraphQLError>>,
+    pub message: Option<String>,
+}
+
+#[derive(Deserialize)]
+pub struct GraphQLError {
+    pub message: String,
 }
 
 #[derive(Debug, Deserialize)]
@@ -13,11 +20,6 @@ pub struct ViewerData {
 #[derive(Debug, Deserialize)]
 pub struct ViewerPayload {
     pub login: String,
-}
-
-#[derive(Debug, Deserialize)]
-pub struct UserResponse {
-    pub data: UserData,
 }
 
 #[derive(Debug, Deserialize)]
@@ -81,11 +83,6 @@ pub struct LanguageEdge {
 }
 
 #[derive(Debug, Deserialize)]
-pub struct CommitsResponse {
-    pub data: CommitsData,
-}
-
-#[derive(Debug, Deserialize)]
 pub struct CommitsData {
     pub user: CommitsPayload,
 }
@@ -94,11 +91,6 @@ pub struct CommitsData {
 #[serde(rename_all = "camelCase")]
 pub struct CommitsPayload {
     pub contributions_collection: ContributionsCollection,
-}
-
-#[derive(Debug, Deserialize)]
-pub struct SearchResponse {
-    pub data: SearchData,
 }
 
 #[derive(Debug, Deserialize)]

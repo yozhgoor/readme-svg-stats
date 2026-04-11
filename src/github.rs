@@ -30,8 +30,8 @@ impl User {
 
         let client = Client::new();
         let login = query::fetch_login(&client, &token)?;
-        let user_response = query::fetch_user_and_repositories(&client, &token, login.as_ref())?;
-        let user = &user_response.data.user;
+        let user_data = query::fetch_user_and_repositories(&client, &token, login.as_ref())?;
+        let user = &user_data.user;
 
         let total_commits = (config.user.enabled && config.user.show_commits)
             .then(|| query::fetch_total_commits(&client, &token, login.as_ref(), &user.created_at))
