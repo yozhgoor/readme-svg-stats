@@ -40,7 +40,7 @@ jobs:
           path: build-linux
 
       - run: |
-        mv build-linux/readme-svg-stats build-linux/readme-svg-stats-${{ steps.get_version.outputs.VERSION }}-linux-x86_64
+          mv build-linux/cargo-temp build-linux/cargo-temp-${{ steps.get_version.outputs.VERSION }}-linux-x86_64
 
       - name: Release
         uses: softprops/action-gh-release@v2
