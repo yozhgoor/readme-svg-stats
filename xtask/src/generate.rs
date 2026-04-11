@@ -1,12 +1,12 @@
 use anyhow::{Context, Result, bail};
 use std::{fs, path::Path, process::Command};
 
-use readme_stats::{Config, User, generate_cards as render_cards};
+use readme_svg_stats::{Config, User, generate_cards as render_cards};
 
 pub fn generate_cards(path: &Path) -> Result<()> {
     if !path.exists() {
         let status = Command::new("cargo")
-            .args(["run", "--out-dir", "target/cards"])
+            .args(["run", "--", "--out-dir", "target/cards"])
             .status()
             .context("failed to run readme-stats")?;
 
@@ -29,7 +29,7 @@ pub fn generate_mock_cards(profile: &str, out_dir: &Path) -> Result<()> {
         );
     }
 
-    let config = Config::get(&profile_dir.join("readme_stats.toml"))?;
+    let config = Config::get(Some(&profile_dir.join("readme_stats.toml")))?;
     let user = {
         let user_path = profile_dir.join("user.json");
         let content = fs::read_to_string(&user_path)

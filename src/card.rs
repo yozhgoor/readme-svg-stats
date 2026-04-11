@@ -270,7 +270,7 @@ impl SvgBuilder {
   <g class="light">{3}</g>
   <g class="dark">{4}</g>
 </svg>"#,
-            XMLNS, WIDTH, height, light, dark,
+            XMLNS, width, height, light, dark,
         )
     }
 }

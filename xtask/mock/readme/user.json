@@ -1,0 +1,39 @@
+{
+  "login": "john-doe",
+  "name": "John Doe",
+  "total_stars": 124,
+  "total_commits": 982,
+  "total_prs": 47,
+  "total_issues": 19,
+  "contributed_to": 12,
+  "org_count": 2,
+  "languages": [
+    { "name": "Rust", "bytes": 155000 },
+    { "name": "TypeScript", "bytes": 87000 },
+    { "name": "Python", "bytes": 43000 }
+  ],
+  "repositories": [
+    {
+      "name": "aurora",
+      "url": "https://raw.githubusercontent.com/yozhgoor/readme-svg-stats/main/examples/aurora.svg",
+      "description": "A tiny service for your activities.",
+      "primary_language": "Rust",
+      "stars": 88,
+      "open_prs": 2,
+      "open_issues": 5,
+      "forks": 14,
+      "archived": false
+    },
+    {
+      "name": "coffee-notes",
+      "url": "https://raw.githubusercontent.com/yozhgoor/readme-svg-stats/main/examples/coffee-notes.svg",
+      "description": "Personal notes rendered as a fast, static site.",
+      "primary_language": "TypeScript",
+      "stars": 36,
+      "open_prs": 1,
+      "open_issues": 2,
+      "forks": 3,
+      "archived": false
+    }
+  ]
+}

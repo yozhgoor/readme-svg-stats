@@ -1,0 +1,20 @@
+[user]
+enabled = true
+show_stars = true
+show_contributed_to = true
+show_issues = true
+show_commits = true
+show_prs = true
+show_organizations = true
+
+[languages]
+enabled = true
+exclude = []
+
+[repos]
+show_description = true
+show_language = true
+show_stars = true
+show_forks = true
+show_prs = true
+show_issues = true

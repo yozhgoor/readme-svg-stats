@@ -1,13 +1,13 @@
 use super::resources::get_lang_color;
 use super::{
     CIRCLE_RADIUS, FONT_SIZE_TITLE, HEADER_HEIGHT, ICON_GAP, ICON_OFFSET, PADDING, SvgBuilder,
-    WIDTH,
 };
 use crate::github::Repository;
 
 const MAX_CHARS: usize = 55;
 const MAX_DESC_LINES: usize = 2;
 const DESC_LINE_HEIGHT: u32 = 18;
+const REPO_WIDTH: u32 = 360;
 
 pub fn render_repo_card(repo: &Repository) -> String {
     let desc_lines = repo
@@ -25,7 +25,7 @@ pub fn render_repo_card(repo: &Repository) -> String {
     let stats_y = desc_y + MAX_DESC_LINES as u32 * DESC_LINE_HEIGHT + PADDING;
     let height = stats_y + PADDING;
 
-    SvgBuilder::build_themed(WIDTH, height, |svg| {
+    SvgBuilder::build_themed(REPO_WIDTH, height, |svg| {
         let repo_icon = if repo.archived { "archive" } else { "repo" };
         svg.icon(repo_icon, PADDING, PADDING + FONT_SIZE_TITLE)?;
         svg.open_link(&repo.url)?;
@@ -56,7 +56,7 @@ pub fn render_repo_card(repo: &Repository) -> String {
         let column_width = if columns.is_empty() {
             0
         } else {
-            (WIDTH - 2 * PADDING) / columns.len() as u32
+            (REPO_WIDTH - 2 * PADDING) / columns.len() as u32
         };
 
         for (i, (kind, value)) in columns.iter().enumerate() {

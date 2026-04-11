@@ -1,10 +1,10 @@
-use anyhow::{Context, Result};
+use anyhow::{Context, Result, bail};
 use chrono::{Datelike, Utc};
 use reqwest::blocking::Client;
 use serde::Serialize;
 use serde_json::{Value, json};
 
-use super::response::{CommitsResponse, SearchResponse, UserResponse, ViewerResponse};
+use super::response::{CommitsData, GraphQLResponse, SearchData, UserData, ViewerData};
 
 const GITHUB_GRAPHQL_URL: &str = "https://api.github.com/graphql";
 
@@ -22,15 +22,33 @@ fn run_query<T: for<'de> serde::Deserialize<'de>>(
 ) -> Result<T> {
     let body = GraphQLRequest { query, variables };
 
-    client
+    let response: GraphQLResponse<T> = client
         .post(GITHUB_GRAPHQL_URL)
         .bearer_auth(token)
         .header("User-Agent", env!("CARGO_PKG_NAME"))
         .json(&body)
         .send()
         .context("failed to send request to GitHub GraphQL API")?
-        .json::<T>()
-        .context("failed to deserialize GitHub GraphQL response")
+        .json()
+        .context("failed to deserialize GitHub GraphQL response")?;
+
+    if let Some(errors) = response.errors {
+        let msg = errors
+            .into_iter()
+            .map(|e| e.message)
+            .collect::<Vec<_>>()
+            .join("; ");
+        bail!("GitHub GraphQL error: {}", msg);
+    }
+
+    if let Some(message) = response.message {
+        bail!("GitHub API error: {}", message);
+    }
+
+    match response.data {
+        Some(data) => Ok(data),
+        None => bail!("GitHub GraphQL response missing `data`"),
+    }
 }
 
 const VIEWER_QUERY: &str = r#"
@@ -42,8 +60,8 @@ const VIEWER_QUERY: &str = r#"
 "#;
 
 pub(super) fn fetch_login(client: &Client, token: &str) -> Result<String> {
-    let response: ViewerResponse = run_query(client, token, VIEWER_QUERY, json!({}))?;
-    Ok(response.data.viewer.login)
+    let response: ViewerData = run_query(client, token, VIEWER_QUERY, json!({}))?;
+    Ok(response.viewer.login)
 }
 
 const USER_QUERY: &str = r#"
@@ -102,29 +120,28 @@ pub(super) fn fetch_user_and_repositories(
     client: &Client,
     token: &str,
     login: &str,
-) -> Result<UserResponse> {
-    let mut response: UserResponse = run_query(
+) -> Result<UserData> {
+    let mut response: UserData = run_query(
         client,
         token,
         USER_QUERY,
         json!({ "login": login, "cursor": null }),
     )?;
 
-    while response.data.user.repositories.page_info.has_next_page {
-        let cursor = response.data.user.repositories.page_info.end_cursor.clone();
-        let next: UserResponse = run_query(
+    while response.user.repositories.page_info.has_next_page {
+        let cursor = response.user.repositories.page_info.end_cursor.clone();
+        let next: UserData = run_query(
             client,
             token,
             USER_QUERY,
             json!({ "login": login, "cursor": cursor }),
         )?;
         response
-            .data
             .user
             .repositories
             .nodes
-            .extend(next.data.user.repositories.nodes);
-        response.data.user.repositories.page_info = next.data.user.repositories.page_info;
+            .extend(next.user.repositories.nodes);
+        response.user.repositories.page_info = next.user.repositories.page_info;
     }
 
     Ok(response)
@@ -155,7 +172,7 @@ pub(super) fn fetch_total_commits(
     (start_year..=current_year).try_fold(0u32, |acc, year| {
         let from = format!("{}-01-01T00:00:00Z", year);
         let to = format!("{}-12-31T23:59:59Z", year);
-        let response: CommitsResponse = run_query(
+        let response: CommitsData = run_query(
             client,
             token,
             COMMITS_QUERY,
@@ -163,7 +180,6 @@ pub(super) fn fetch_total_commits(
         )?;
         Ok(acc
             + response
-                .data
                 .user
                 .contributions_collection
                 .total_commit_contributions)
@@ -179,21 +195,21 @@ const SEARCH_QUERY: &str = r#"
 "#;
 
 pub(super) fn fetch_total_prs(client: &Client, token: &str, login: &str) -> Result<u32> {
-    let response: SearchResponse = run_query(
+    let response: SearchData = run_query(
         client,
         token,
         SEARCH_QUERY,
         json!({ "query": format!("is:pr author:{}", login) }),
     )?;
-    Ok(response.data.search.issue_count)
+    Ok(response.search.issue_count)
 }
 
 pub(super) fn fetch_total_issues(client: &Client, token: &str, login: &str) -> Result<u32> {
-    let response: SearchResponse = run_query(
+    let response: SearchData = run_query(
         client,
         token,
         SEARCH_QUERY,
         json!({ "query": format!("is:issue author:{}", login) }),
     )?;
-    Ok(response.data.search.issue_count)
+    Ok(response.search.issue_count)
 }
