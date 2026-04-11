@@ -29,7 +29,7 @@ pub fn generate_mock_cards(profile: &str, out_dir: &Path) -> Result<()> {
         );
     }
 
-    let config = Config::get(&profile_dir.join("readme_stats.toml"))?;
+    let config = Config::get(Some(&profile_dir.join("readme_stats.toml")))?;
     let user = {
         let user_path = profile_dir.join("user.json");
         let content = fs::read_to_string(&user_path)

@@ -1,5 +1,5 @@
 use crate::config::Config;
-use anyhow::Result;
+use anyhow::{Context, Result};
 use reqwest::blocking::Client;
 use serde::Deserialize;
 use std::collections::HashMap;
@@ -22,24 +22,29 @@ pub struct User {
 }
 
 impl User {
-    pub fn fetch(token: &str, config: &Config) -> Result<Self> {
+    pub fn fetch(token: Option<&str>, config: &Config) -> Result<Self> {
+        let token = token
+            .map(|t| t.to_string())
+            .or_else(|| std::env::var("GITHUB_TOKEN").ok())
+            .context("no GitHub token provided, please use `--token` to provide one")?;
+
         let client = Client::new();
-        let login = query::fetch_login(&client, token)?;
-        let user_response = query::fetch_user_and_repositories(&client, token, login.as_ref())?;
+        let login = query::fetch_login(&client, &token)?;
+        let user_response = query::fetch_user_and_repositories(&client, &token, login.as_ref())?;
         let user = &user_response.data.user;
 
         let total_commits = (config.user.enabled && config.user.show_commits)
-            .then(|| query::fetch_total_commits(&client, token, login.as_ref(), &user.created_at))
+            .then(|| query::fetch_total_commits(&client, &token, login.as_ref(), &user.created_at))
             .transpose()?
             .unwrap_or(0);
 
         let total_prs = (config.user.enabled && config.user.show_prs)
-            .then(|| query::fetch_total_prs(&client, token, login.as_ref()))
+            .then(|| query::fetch_total_prs(&client, &token, login.as_ref()))
             .transpose()?
             .unwrap_or(0);
 
         let total_issues = (config.user.enabled && config.user.show_issues)
-            .then(|| query::fetch_total_issues(&client, token, login.as_ref()))
+            .then(|| query::fetch_total_issues(&client, &token, login.as_ref()))
             .transpose()?
             .unwrap_or(0);
 

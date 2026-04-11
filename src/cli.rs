@@ -5,11 +5,14 @@ use std::path::PathBuf;
 #[command(author, version, about, long_about)]
 pub struct Cli {
     /// GitHub personal access token.
-    #[arg(env = "GITHUB_TOKEN")]
-    pub token: String,
+    ///
+    /// If not provided, falls back to the `GITHUB_TOKEN` environment variable.
+    /// An error will be raised if neither is set.
+    #[arg(long)]
+    pub token: Option<String>,
     /// Path to the configuration file.
-    #[arg(long, default_value = "readme_stats.toml")]
-    pub config: PathBuf,
+    #[arg(long)]
+    pub config: Option<PathBuf>,
     /// Path to the generated cards directory.
     #[arg(long, default_value = "cards")]
     pub out_dir: PathBuf,

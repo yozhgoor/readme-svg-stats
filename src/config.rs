@@ -11,13 +11,14 @@ pub struct Config {
 }
 
 impl Config {
-    pub fn get(path: &Path) -> Result<Self> {
-        if !path.exists() {
-            return Ok(Self::default());
-        }
+    pub fn get(path: Option<&Path>) -> Result<Self> {
+        let config = if let Some(p) = path {
+            let content = fs::read_to_string(p)?;
+            toml::from_str(&content)?
+        } else {
+            Self::default()
+        };
 
-        let content = fs::read_to_string(path)?;
-        let config = toml::from_str(&content)?;
         Ok(config)
     }
 }
