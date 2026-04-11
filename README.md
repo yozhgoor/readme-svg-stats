@@ -49,10 +49,16 @@ To embed the card in your profile README:
 
 ## Examples
 
-![User stats](examples/user.svg)
-![Languages](examples/languages.svg)
-![Aurora](examples/aurora.svg)
-![Coffee Notes](examples/coffee-notes.svg)
+<div align="center">
+  <img src="examples/user.svg">
+</div>
+<div align="center">
+  <img src="examples/languages.svg">
+</div>
+<div align="center">
+  <img src="examples/aurora.svg">
+  <img src="examples/coffee-notes.svg">
+</div>
 
 ## Configuration
 
