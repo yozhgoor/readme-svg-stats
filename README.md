@@ -7,8 +7,8 @@
 
 **Generate SVG stats cards for your GitHub profile**
 
-`readme-svg-stats` generate SVG cards for your GitHub profile README, including a user stats card, a
-language breakdown card and per-repository cards. The cards are theming aware (light/dark) and
+`readme-svg-stats` generates SVG cards for your GitHub profile README, including a user stats card,
+a language breakdown card, and per-repository cards. The cards are theme-aware (light/dark) and
 configurable through a simple TOML file.
 
 ## Installation
@@ -24,12 +24,22 @@ cargo install readme-svg-stats
 readme-svg-stats
 ```
 
-A GitHub token is required since this program is using the GitHub GraphQL API to fetch the data
-needed to generate the cards.
+`readme-svg-stats` requires a GitHub personal access token to call the GraphQL API, you can provide
+it using the `GITHUB_TOKEN` environment variable or the `--token` flag.
 
-You can pass that token using the `GITHUB_TOKEN` environment variable or as argument:
+A classic PAT with `read:user` (plus `read:org` for the organization count) is enough. To include
+private repositories, add `repo`.
+
+For fine-grained tokens, grant read access to `User` and `Public repositories` (plus `Organization
+membership` for the organization count). To include private repositories, add `Private
+repositories`.
+
+### Output directory
+
+The default output directory is `cards` in the current directory. If you want to use a custom
+directory, you can use the `--out-dir` flag:
 ```
-readme-svg-stats <token>
+readme-svg-stats --out-dir <path_to_output_dir>
 ```
 
 To embed the card in your profile README:
@@ -46,11 +56,16 @@ To embed the card in your profile README:
 
 ## Configuration
 
-`readme-svg-stats` can read an optional `readme_stats.toml` file to control which cards are
-generated and which fields appear. You can disable entire sections, hide specific stats and limits
-repo cards to a curated lists.
+`readme-svg-stats` uses built-in defaults to generate the cards. You can use the `--config` flag if
+you want to provide a path to a configuration file to control how the cards are generated.
+```
+readme-svg-stats --config <path_to_config>
+```
 
-Example of `readme_stats.toml`:
+You can use the configuration file to disable entire sections, hide specific stats, and limit
+repository cards to a curated list.
+
+Example of configuration:
 ```toml
 [user]
 enabled = true

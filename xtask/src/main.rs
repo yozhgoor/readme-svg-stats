@@ -18,7 +18,7 @@ pub struct Cli {
 
 #[derive(clap::Subcommand, Debug)]
 enum Subcommands {
-    /// Update `src/resource.rs`.
+    /// Update `src/card/resource.rs`.
     Resources,
     /// Generate README example cards in `readme-svg-stats/examples`.
     Examples,
