@@ -25,7 +25,7 @@ readme-svg-stats
 ```
 
 `readme-svg-stats` requires a GitHub personal access token to call the GraphQL API, you can provide
-it using the `GITHUB_API_TOKEN` environment variable or the `--token` flag.
+it using the `API_TOKEN` environment variable or the `--token` flag.
 
 To create a token, access GitHub's settings and go to Developer Settings > Personal access token.
 

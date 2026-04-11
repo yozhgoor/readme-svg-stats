@@ -25,7 +25,7 @@ impl User {
     pub fn fetch(token: Option<&str>, config: &Config) -> Result<Self> {
         let token = token
             .map(|t| t.to_string())
-            .or_else(|| std::env::var("GITHUB_API_TOKEN").ok())
+            .or_else(|| std::env::var("API_TOKEN").ok())
             .context("no GitHub token provided, please use `--token` to provide one")?;
 
         let client = Client::new();

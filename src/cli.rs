@@ -6,7 +6,7 @@ use std::path::PathBuf;
 pub struct Cli {
     /// GitHub personal access token.
     ///
-    /// If not provided, falls back to the `GITHUB_API_TOKEN` environment variable.
+    /// If not provided, falls back to the `API_TOKEN` environment variable.
     /// An error will be raised if neither is set.
     #[arg(long)]
     pub token: Option<String>,
