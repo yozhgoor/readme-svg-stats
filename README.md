@@ -96,6 +96,8 @@ show_prs = true
 show_issues = true
 ```
 
+This is a personal project, heavily inspired by [github-readme-stats][gh-readme-stats]
+
 [actions-badge]: https://github.com/yozhgoor/readme-svg-stats/actions/workflows/rust.yml/badge.svg
 [actions-url]: https://github.com/yozhgoor/readme-svg-stats/actions
 [crates-version-badge]: https://img.shields.io/crates/v/readme-svg-stats
@@ -103,3 +105,4 @@ show_issues = true
 [deps-badge]: https://deps.rs/repo/github/yozhgoor/readme-svg-stats/status.svg
 [deps-url]: https://deps.rs/crate/readme-svg-stats
 [licenses-badge]: https://img.shields.io/crates/l/readme-svg-stats
+[gh-readme-stats]: https://github.com/anuraghazra/github-readme-stats

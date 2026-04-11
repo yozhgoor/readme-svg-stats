@@ -32,7 +32,7 @@ jobs:
     steps:
       - name: Get the version
         id: get_version
-        run: echo ::set-output name=VERSION::%{GITHUB_REF#refs/tags/}
+        run: echo "VERSION=${GITHUB_REF#refs/tags/}" >> $GITHUB_OUTPUT
 
       - uses: actions/download-artifact@v8
         with:
@@ -40,7 +40,7 @@ jobs:
           path: build-linux
 
       - run: |
-          mv build-linux/cargo-temp build-linux/cargo-temp-${{ steps.get_version.outputs.VERSION }}-linux-x86_64
+          mv build-linux/readme-svg-stats build-linux/readme-svg-stats-${{ steps.get_version.outputs.VERSION }}-linux-x86_64
 
       - name: Release
         uses: softprops/action-gh-release@v2
