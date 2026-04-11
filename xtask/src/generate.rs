@@ -6,7 +6,7 @@ use readme_svg_stats::{Config, User, generate_cards as render_cards};
 pub fn generate_cards(path: &Path) -> Result<()> {
     if !path.exists() {
         let status = Command::new("cargo")
-            .args(["run", "--out-dir", "target/cards"])
+            .args(["run", "--", "--out-dir", "target/cards"])
             .status()
             .context("failed to run readme-stats")?;
 
