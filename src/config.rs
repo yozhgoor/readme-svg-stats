@@ -80,6 +80,7 @@ impl Default for LanguagesConfig {
 #[serde(default)]
 pub struct ReposConfig {
     pub include: Vec<String>,
+    pub exclude: Vec<String>,
     pub show_description: bool,
     pub show_language: bool,
     pub show_stars: bool,
@@ -93,6 +94,7 @@ impl Default for ReposConfig {
     fn default() -> Self {
         Self {
             include: Vec::new(),
+            exclude: Vec::new(),
             show_description: true,
             show_language: true,
             show_stars: true,

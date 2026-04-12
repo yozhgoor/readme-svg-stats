@@ -32,10 +32,6 @@ To create a token, access GitHub's settings and go to Developer Settings > Perso
 A classic PAT with `read:user` (plus `read:org` for the organization count) is enough. To include
 private repositories, add `repo`.
 
-For fine-grained tokens, grant read access to `User` and `Public repositories` (plus `Organization
-membership` for the organization count). To include private repositories, add `Private
-repositories`.
-
 ### Output directory
 
 The default output directory is `cards` in the current directory. If you want to use a custom
@@ -76,26 +72,49 @@ repository cards to a curated list.
 Example of configuration:
 ```toml
 [user]
+# Enable/disable user card.
 enabled = true
+# Enable/disable total stars on user card.
 show_stars = true
+# Enable/disable total contributed-to repositories on user card.
 show_contributed_to = true
+# Enable/disable total issues opened on user card.
 show_issues = true
+# Enable/disable total commits made on user card.
 show_commits = true
+# Enable/disable total pull requests opened on user card.
 show_prs = true
+# Enable/disable total organizations on user card.
 show_organizations = true
 
 [languages]
+# Enable/disable language breakdown card
 enabled = true
+# Exclude languages from the card.
 exclude = ["HTML", "CSS"]
 
 [repos]
-include = ["my-project", "todo-list-project"]
+# Select which repository cards you want to generate.
+include = ["my-cool-project", "my-cool-lib"]
+# Exclude repositories from output (ignored if `include` is not empty).
+exclude = ["my-example-project", "github-profile-readme"]
+# Enable/disable description on repository cards.
 show_description = true
+# Enable/disable languages on repository cards.
 show_language = true
+# Enable/disable total stars on repository cards.
 show_stars = true
+# Enable/disable total forks on repository cards.
 show_forks = true
+# Enable/disable total pull requests on repository cards.
 show_prs = true
+# Enable/disable total issues on repository cards.
 show_issues = true
+
+# Override settings per-repository
+[repos.overrides.my-interesting-binary]
+show_forks = false
+show_issues = false
 ```
 
 This is a personal project, heavily inspired by [github-readme-stats][gh-readme-stats]
