@@ -72,6 +72,8 @@ fn process_repositories(
 ) -> (u32, Vec<Repository>, Vec<Language>) {
     let include = &config.repos.include;
     let exclude = &config.repos.exclude;
+    let by_name: HashMap<&str, &response::RepositoryNode> =
+        nodes.iter().map(|r| (r.name.as_str(), r)).collect();
 
     let mut total_stars = 0;
     let mut language_map: HashMap<String, u64> = HashMap::new();
@@ -90,7 +92,7 @@ fn process_repositories(
         }
     }
 
-    let repo_iter: Box<dyn Iterator<Item = &response::RepositoryNode>> =
+    let repo_iter: Box<dyn Iterator<Item = &response::RepositoryNode>> = if !include.is_empty() {
         Box::new(include.iter().filter_map(|name| {
             if let Some(node) = by_name.get(name.as_str()) {
                 Some(*node)
@@ -102,10 +104,10 @@ fn process_repositories(
                 None
             }
         }))
-    } else if exclude.is_empty() {
-        Box::new(nodes.iter())
-    } else {
+    } else if !exclude.is_empty() {
         Box::new(nodes.iter().filter(|node| !exclude.contains(&node.name)))
+    } else {
+        Box::new(nodes.iter())
     };
 
     for repo in repo_iter {
