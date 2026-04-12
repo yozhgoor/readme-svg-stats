@@ -11,14 +11,21 @@ categories = ["command-line-utilities"]
 include = ["src/**/*.rs", "README.md", "LICENSE.Apache-2.0", "LICENSE.MIT", "examples/*.svg"]
 
 [workspace]
-members = [".", "xtask"]
+members = ["xtask"]
 resolver = "2"
 
+[workspace.dependencies]
+anyhow = "1.0.102"
+clap = { version = "4.6.0", features = ["derive"] }
+reqwest = { version = "0.13.2", features = ["blocking", "json"] }
+serde = { version = "1.0.228", features = ["derive"] }
+serde_json = "1.0.149"
+
 [dependencies]
-anyhow = "1"
-chrono = { version = "0.4", features = ["clock"] }
-clap = { version = "4.5", features = ["derive", "env"] }
-reqwest = { version = "0.13", features = ["blocking", "json"] }
-serde = { version = "1", features = ["derive"] }
-serde_json = "1"
-toml = "1.0"
+anyhow = { workspace = true }
+chrono = { version = "0.4.44", features = ["clock"] }
+clap = { workspace = true }
+reqwest = { workspace = true }
+serde = { workspace = true }
+serde_json = {workspace = true }
+toml = "1.1.2"
