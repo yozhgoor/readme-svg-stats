@@ -1,4 +1,4 @@
-use crate::config::Config;
+use crate::config::{Config, ResolvedRepoConfig};
 use anyhow::{Context, Result};
 use reqwest::blocking::Client;
 use serde::Deserialize;
@@ -9,8 +9,7 @@ mod response;
 
 #[derive(Debug, Deserialize)]
 pub struct User {
-    pub login: String,
-    pub name: Option<String>,
+    pub name: String,
     pub total_stars: u32,
     pub total_commits: u32,
     pub total_prs: u32,
@@ -33,6 +32,15 @@ impl User {
         let user_data = query::fetch_user_and_repositories(&client, &token, login.as_ref())?;
         let user = &user_data.user;
 
+        let name = if config.user.display_user_name {
+            user.name
+                .as_deref()
+                .unwrap_or_else(|| user.login.as_ref())
+                .to_string()
+        } else {
+            user.login.clone()
+        };
+
         let total_commits = (config.user.enabled && config.user.show_commits)
             .then(|| query::fetch_total_commits(&client, &token, login.as_ref(), &user.created_at))
             .transpose()?
@@ -49,11 +57,10 @@ impl User {
             .unwrap_or(0);
 
         let (total_stars, repositories, languages) =
-            process_repositories(&user.repositories.nodes, config);
+            process_repositories(&user.repositories.nodes, config, login.as_ref());
 
         Ok(User {
-            login: user.login.clone(),
-            name: user.name.clone(),
+            name,
             total_stars,
             total_commits,
             total_prs,
@@ -69,6 +76,7 @@ impl User {
 fn process_repositories(
     nodes: &[response::RepositoryNode],
     config: &Config,
+    user_login: &str,
 ) -> (u32, Vec<Repository>, Vec<Language>) {
     let include = &config.repos.include;
     let exclude = &config.repos.exclude;
@@ -112,25 +120,21 @@ fn process_repositories(
 
     for repo in repo_iter {
         let repo_config = config.repos.resolve(repo.name.as_ref());
-        repositories.push(Repository {
-            name: repo.name.clone(),
-            url: repo.url.clone(),
-            description: repo_config
-                .show_description
-                .then(|| repo.description.clone())
-                .flatten(),
-            primary_language: repo_config
-                .show_language
-                .then(|| repo.primary_language.as_ref().map(|l| l.name.clone()))
-                .flatten(),
-            stars: repo_config.show_stars.then_some(repo.stargazer_count),
-            open_prs: repo_config
-                .show_prs
-                .then_some(repo.pull_requests.total_count),
-            open_issues: repo_config.show_issues.then_some(repo.issues.total_count),
-            forks: repo_config.show_forks.then_some(repo.fork_count),
-            archived: repo.is_archived,
-        });
+        let repository = if repo.is_fork && !repo_config.fork_display {
+            if let Some(parent) = repo.parent.as_ref() {
+                Repository::from_node(parent, &repo_config, user_login)
+            } else {
+                eprintln!(
+                    "warning: repository `{}` is marked as fork but missing parent data; using fork stats",
+                    repo.name
+                );
+                Repository::from_node(repo, &repo_config, user_login)
+            }
+        } else {
+            Repository::from_node(repo, &repo_config, user_login)
+        };
+
+        repositories.push(repository);
     }
 
     let languages = language_map
@@ -158,4 +162,38 @@ pub struct Repository {
     pub open_issues: Option<u32>,
     pub forks: Option<u32>,
     pub archived: bool,
+}
+
+impl Repository {
+    fn from_node(
+        node: &response::RepositoryNode,
+        repo_config: &ResolvedRepoConfig,
+        user_login: &str,
+    ) -> Self {
+        let name = if node.owner.login != user_login {
+            node.name_with_owner.clone()
+        } else {
+            node.name.clone()
+        };
+
+        Self {
+            name,
+            url: node.url.clone(),
+            description: repo_config
+                .show_description
+                .then(|| node.description.clone())
+                .flatten(),
+            primary_language: repo_config
+                .show_language
+                .then(|| node.primary_language.as_ref().map(|l| l.name.clone()))
+                .flatten(),
+            stars: repo_config.show_stars.then_some(node.stargazer_count),
+            open_prs: repo_config
+                .show_prs
+                .then_some(node.pull_requests.total_count),
+            open_issues: repo_config.show_issues.then_some(node.issues.total_count),
+            forks: repo_config.show_forks.then_some(node.fork_count),
+            archived: node.is_archived,
+        }
+    }
 }

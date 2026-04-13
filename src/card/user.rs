@@ -55,12 +55,11 @@ pub fn render_user_card(user: &User, config: &UserConfig) -> String {
     let rows = (stats.len() as u32).div_ceil(2);
     let height = HEADER_HEIGHT + rows * LINE_HEIGHT + PADDING;
 
-    let display_name = user.name.as_deref().unwrap_or(&user.login);
-    let full_title = format!("{}'s stats", display_name);
+    let full_title = format!("{}'s stats", user.name);
     let title_text = if full_title.len() as u32 * FONT_SIZE_TITLE * 6 / 10 <= WIDTH - 2 * PADDING {
         full_title
     } else {
-        display_name.to_string()
+        user.name.to_string()
     };
 
     SvgBuilder::build_themed(WIDTH, height, |svg| {

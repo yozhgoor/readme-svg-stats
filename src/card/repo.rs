@@ -7,7 +7,7 @@ use crate::github::Repository;
 const MAX_CHARS: usize = 55;
 const MAX_DESC_LINES: usize = 2;
 const DESC_LINE_HEIGHT: u32 = 18;
-const REPO_WIDTH: u32 = 360;
+const REPO_WIDTH: u32 = 400;
 
 pub fn render_repo_card(repo: &Repository) -> String {
     let desc_lines = repo
@@ -28,9 +28,7 @@ pub fn render_repo_card(repo: &Repository) -> String {
     SvgBuilder::build_themed(REPO_WIDTH, height, |svg| {
         let repo_icon = if repo.archived { "archive" } else { "repo" };
         svg.icon(repo_icon, PADDING, PADDING + FONT_SIZE_TITLE)?;
-        svg.open_link(&repo.url)?;
         svg.accent_title(&repo.name, PADDING + ICON_OFFSET, PADDING + FONT_SIZE_TITLE)?;
-        svg.close_link()?;
 
         for (i, line) in desc_lines.iter().enumerate() {
             let y = desc_y + desc_offset + i as u32 * DESC_LINE_HEIGHT;
