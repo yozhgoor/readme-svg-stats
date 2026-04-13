@@ -74,6 +74,8 @@ Example of configuration:
 [user]
 # Enable/disable user card.
 enabled = true
+# Display user's login value instead of the full name.
+display_user_name = false
 # Enable/disable total stars on user card.
 show_stars = true
 # Enable/disable total contributed-to repositories on user card.
@@ -110,6 +112,8 @@ show_forks = true
 show_prs = true
 # Enable/disable total issues on repository cards.
 show_issues = true
+# Display the stats of the repository the fork is based on.
+fork_display = false
 
 # Override settings per-repository
 [repos.overrides.my-interesting-binary]

@@ -35,14 +35,14 @@ pub fn generate_cards(out_dir: &Path, user: &User, config: &Config) -> Result<()
 
     for repo in &user.repositories {
         let card = card::render_repo_card(repo);
-        let filename = format!("{}.svg", repo.name);
+        let filename = format!("{}.svg", repo.name.replace('/', "_"));
         fs::write(out_dir.join(&filename), card)
             .with_context(|| format!("failed to write `{}`", filename))?;
     }
 
     println!(
         "Generated cards for {} in {}",
-        user.name.as_deref().unwrap_or(&user.login),
+        &user.name,
         out_dir.display(),
     );
 

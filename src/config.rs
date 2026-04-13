@@ -27,6 +27,7 @@ impl Config {
 #[serde(default)]
 pub struct UserConfig {
     pub enabled: bool,
+    pub display_user_name: bool,
     pub show_stars: bool,
     pub show_contributed_to: bool,
     pub show_issues: bool,
@@ -50,6 +51,7 @@ impl Default for UserConfig {
     fn default() -> Self {
         Self {
             enabled: true,
+            display_user_name: false,
             show_stars: true,
             show_contributed_to: true,
             show_issues: true,
@@ -87,6 +89,7 @@ pub struct ReposConfig {
     pub show_forks: bool,
     pub show_prs: bool,
     pub show_issues: bool,
+    pub fork_display: bool,
     pub overrides: HashMap<String, RepoOverride>,
 }
 
@@ -101,6 +104,7 @@ impl Default for ReposConfig {
             show_forks: true,
             show_prs: true,
             show_issues: true,
+            fork_display: false,
             overrides: HashMap::new(),
         }
     }
@@ -115,6 +119,7 @@ pub struct RepoOverride {
     pub show_forks: Option<bool>,
     pub show_prs: Option<bool>,
     pub show_issues: Option<bool>,
+    pub fork_display: Option<bool>,
 }
 
 #[derive(Debug)]
@@ -125,6 +130,7 @@ pub struct ResolvedRepoConfig {
     pub show_forks: bool,
     pub show_prs: bool,
     pub show_issues: bool,
+    pub fork_display: bool,
 }
 
 impl ReposConfig {
@@ -141,6 +147,7 @@ impl ReposConfig {
             show_forks: o.and_then(|r| r.show_forks).unwrap_or(self.show_forks),
             show_prs: o.and_then(|r| r.show_prs).unwrap_or(self.show_prs),
             show_issues: o.and_then(|r| r.show_issues).unwrap_or(self.show_issues),
+            fork_display: o.and_then(|r| r.fork_display).unwrap_or(self.fork_display),
         }
     }
 }

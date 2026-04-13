@@ -52,15 +52,12 @@ fn run_query<T: for<'de> serde::Deserialize<'de>>(
 }
 
 const VIEWER_QUERY: &str = r#"
-    query {
-        viewer {
-            login
-        }
-    }
+    query { viewer { login } }
 "#;
 
 pub(super) fn fetch_login(client: &Client, token: &str) -> Result<String> {
-    let response: ViewerData = run_query(client, token, VIEWER_QUERY, json!({}))?;
+    let response: ViewerData =
+        run_query(client, token, VIEWER_QUERY, json!({})).context("failed to fetch login")?;
     Ok(response.viewer.login)
 }
 
@@ -70,9 +67,7 @@ const USER_QUERY: &str = r#"
             login
             name
             createdAt
-            organizations(first: 100) {
-                totalCount
-            }
+            organizations(first: 100) { totalCount }
             repositoriesContributedTo(first: 1, contributionTypes: [COMMIT, PULL_REQUEST, REPOSITORY]) {
                 totalCount
             }
@@ -87,29 +82,44 @@ const USER_QUERY: &str = r#"
                     endCursor
                 }
                 nodes {
+                    owner { login }
                     name
+                    nameWithOwner
                     url
                     description
                     isArchived
+                    isFork
                     stargazerCount
                     forkCount
-                    primaryLanguage {
+                    parent {
+                        owner { login }
                         name
+                        nameWithOwner
+                        url
+                        description
+                        isArchived
+                        isFork
+                        stargazerCount
+                        forkCount
+                        primaryLanguage { name }
+                        languages(first: 10, orderBy: { field: SIZE, direction: DESC }) {
+                            edges {
+                                size
+                                node { name }
+                            }
+                        }
+                        pullRequests(states: [OPEN]) { totalCount }
+                        issues(states: [OPEN]) { totalCount }
                     }
+                    primaryLanguage { name }
                     languages(first: 10, orderBy: { field: SIZE, direction: DESC }) {
                         edges {
                             size
-                            node {
-                                name
-                            }
+                            node { name }
                         }
                     }
-                    pullRequests(states: [OPEN]) {
-                        totalCount
-                    }
-                    issues(states: [OPEN]) {
-                        totalCount
-                    }
+                    pullRequests(states: [OPEN]) { totalCount }
+                    issues(states: [OPEN]) { totalCount }
                 }
             }
         }
@@ -126,7 +136,8 @@ pub(super) fn fetch_user_and_repositories(
         token,
         USER_QUERY,
         json!({ "login": login, "cursor": null }),
-    )?;
+    )
+    .context("failed to fetch user data")?;
 
     while response.user.repositories.page_info.has_next_page {
         let cursor = response.user.repositories.page_info.end_cursor.clone();
@@ -150,9 +161,7 @@ pub(super) fn fetch_user_and_repositories(
 const COMMITS_QUERY: &str = r#"
     query($login: String!, $from: DateTime!, $to: DateTime!) {
         user(login: $login) {
-            contributionsCollection(from: $from, to: $to) {
-                totalCommitContributions
-            }
+            contributionsCollection(from: $from, to: $to) { totalCommitContributions }
         }
     }
 "#;
@@ -187,11 +196,7 @@ pub(super) fn fetch_total_commits(
 }
 
 const SEARCH_QUERY: &str = r#"
-    query($query: String!) {
-        search(query: $query, type: ISSUE, first: 1) {
-            issueCount
-        }
-    }
+    query($query: String!) { search(query: $query, type: ISSUE, first: 1) { issueCount } }
 "#;
 
 pub(super) fn fetch_total_prs(client: &Client, token: &str, login: &str) -> Result<u32> {

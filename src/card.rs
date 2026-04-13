@@ -234,14 +234,6 @@ impl SvgBuilder {
         self.rect(x, y, width, height, rx, fill)
     }
 
-    fn open_link(&mut self, href: impl fmt::Display) -> fmt::Result {
-        write!(self.buf, r#"<a href="{}">"#, href)
-    }
-
-    fn close_link(&mut self) -> fmt::Result {
-        write!(self.buf, "</a>")
-    }
-
     fn build(mut self) -> String {
         write!(self.buf, "</svg>").expect("can write SvgBuilder's buffer");
 

@@ -54,16 +54,25 @@ pub struct RepositoryConnection {
 #[derive(Debug, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct RepositoryNode {
+    pub owner: Owner,
     pub name: String,
+    pub name_with_owner: String,
     pub url: String,
     pub description: Option<String>,
     pub is_archived: bool,
     pub stargazer_count: u32,
+    pub parent: Option<Box<RepositoryNode>>,
+    pub is_fork: bool,
     pub fork_count: u32,
     pub primary_language: Option<LanguageName>,
     pub languages: LanguageConnection,
     pub pull_requests: TotalCount,
     pub issues: TotalCount,
+}
+
+#[derive(Debug, Deserialize)]
+pub struct Owner {
+    pub login: String,
 }
 
 #[derive(Debug, Deserialize)]
