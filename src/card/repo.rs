@@ -1,6 +1,7 @@
 use super::resources::get_lang_color;
 use super::{
-    CIRCLE_RADIUS, FONT_SIZE_TITLE, HEADER_HEIGHT, ICON_GAP, ICON_OFFSET, PADDING, SvgBuilder,
+    CIRCLE_RADIUS, FONT_SIZE_BODY, FONT_SIZE_TITLE, HEADER_HEIGHT, ICON_GAP, ICON_OFFSET, PADDING,
+    SvgBuilder,
 };
 use crate::github::Repository;
 
@@ -8,6 +9,10 @@ const MAX_CHARS: usize = 55;
 const MAX_DESC_LINES: usize = 2;
 const DESC_LINE_HEIGHT: u32 = 18;
 const REPO_WIDTH: u32 = 400;
+const STAT_DIGIT_COUNT: u32 = 5;
+const STAT_WIDTH: u32 = FONT_SIZE_BODY * 6 / 10;
+const STAT_VALUE_WIDTH: u32 = STAT_DIGIT_COUNT * STAT_WIDTH;
+const STAT_BLOCK_WIDTH: u32 = ICON_OFFSET + STAT_VALUE_WIDTH + ICON_GAP;
 
 pub fn render_repo_card(repo: &Repository) -> String {
     let desc_lines = repo
@@ -35,11 +40,7 @@ pub fn render_repo_card(repo: &Repository) -> String {
             svg.body_text(line, PADDING, y)?;
         }
 
-        let mut columns: Vec<(&str, String)> = Vec::new();
-
-        if let Some(lang) = repo.primary_language.as_deref() {
-            columns.push(("lang", lang.to_string()));
-        }
+        let mut stats: Vec<(&str, String)> = Vec::new();
         for (icon, value) in [
             ("star", repo.stars),
             ("repo-forked", repo.forks),
@@ -47,31 +48,29 @@ pub fn render_repo_card(repo: &Repository) -> String {
             ("issue-opened", repo.open_issues),
         ] {
             if let Some(v) = value {
-                columns.push((icon, v.to_string()));
+                stats.push((icon, v.to_string()));
             }
         }
 
-        let column_width = if columns.is_empty() {
-            0
-        } else {
-            (REPO_WIDTH - 2 * PADDING) / columns.len() as u32
-        };
+        let mut x = PADDING;
+        if let Some(lang) = repo.primary_language.as_deref() {
+            let color = get_lang_color(lang);
+            svg.circle(
+                x + CIRCLE_RADIUS,
+                stats_y - CIRCLE_RADIUS,
+                CIRCLE_RADIUS,
+                color,
+            )?;
+            svg.body_text(lang, x + CIRCLE_RADIUS * 2 + ICON_GAP, stats_y)?;
 
-        for (i, (kind, value)) in columns.iter().enumerate() {
-            let x = PADDING + i as u32 * column_width;
-            if *kind == "lang" {
-                let color = get_lang_color(value);
-                svg.circle(
-                    x + CIRCLE_RADIUS,
-                    stats_y - CIRCLE_RADIUS,
-                    CIRCLE_RADIUS,
-                    color,
-                )?;
-                svg.body_text(value, x + CIRCLE_RADIUS * 2 + ICON_GAP, stats_y)?;
-            } else {
-                svg.icon(kind, x, stats_y)?;
-                svg.body_text(value, x + ICON_OFFSET, stats_y)?;
-            }
+            let lang_width = (lang.len() as u32 * STAT_WIDTH) + CIRCLE_RADIUS * 2 + ICON_GAP;
+            x += lang_width + ICON_GAP * 2;
+        }
+
+        for (kind, value) in stats.iter() {
+            svg.icon(kind, x, stats_y)?;
+            svg.body_text(value, x + ICON_OFFSET, stats_y)?;
+            x += STAT_BLOCK_WIDTH;
         }
 
         Ok(())
